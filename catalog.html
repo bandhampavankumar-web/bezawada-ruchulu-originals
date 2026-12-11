@@ -184,6 +184,9 @@
           <input class="search-input" id="searchInput" placeholder="Search catalog..." type="text">
         </div>
 
+        <!-- Centralized Multi-Tenant User Navigation Menu Mount -->
+        <div id="appNavMenuMount"></div>
+
         <!-- Cart Toggle Button -->
         <button class="icon-btn" id="cartToggleBtn" aria-label="Open Shopping Cart">
           <span class="material-symbols-outlined">shopping_cart</span>
@@ -207,409 +210,17 @@
     </p>
   </section>
 
-  <!-- Catalog List Container -->
-  <main class="container-max">
+  <!-- Dynamic Category Jump Filter Pills -->
+  <div class="container-max" id="catalogCategoryPillsNav" style="margin-top: var(--spacing-sm, 8px);"></div>
 
-    <!-- 1. SPICE POWDERS SECTION -->
-    <h3 class="font-headline-lg catalog-category-header" id="spices-section">Podi Varieties (Spice Powders)</h3>
-    <div class="catalog-list">
-
-      <!-- Putnala Podi -->
-      <div class="catalog-row-item product-card" data-name="putnala podi roasted gram flour" data-id="podi-putnala">
-        <img class="catalog-item-img" alt="Putnala Podi" src="Assets/Putnala_Podi.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Putnala Podi</h4>
-          <p class="catalog-item-desc">A mild, aromatic roasted gram flour spice powder. Perfect when mixed with hot
-            ghee and rice, or sprinkled over dosas.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹69 <span>₹89</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-putnala-100"
-                data-name="Putnala Podi (100g)" data-price="69" data-img="Assets/Putnala_Podi.png" data-weight="100g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹139 <span>₹179</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-putnala-250"
-                data-name="Putnala Podi (250g)" data-price="139" data-img="Assets/Putnala_Podi.png" data-weight="250g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Andhra Gunpowder -->
-      <div class="catalog-row-item product-card" data-name="andhra gunpowder karam podi" data-id="podi-gunpowder">
-        <img class="catalog-item-img" alt="Andhra Gunpowder" src="Assets/Andhra_Gunpowder.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Andhra Gunpowder</h4>
-          <p class="catalog-item-desc">Our signature spicy lentil blend, slow-roasted to fiery perfection. A must-have
-            accompaniment for hot idlis and dosas.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹79 <span>₹102</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-gunpowder-100"
-                data-name="Andhra Gunpowder (100g)" data-price="79" data-img="Assets/Andhra_Gunpowder.png"
-                data-weight="100g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹159 <span>₹199</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-gunpowder-250"
-                data-name="Andhra Gunpowder (250g)" data-price="159" data-img="Assets/Andhra_Gunpowder.png"
-                data-weight="250g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Karivepaku Karapodi -->
-      <div class="catalog-row-item product-card" data-name="karivepaku karapodi curry leaf" data-id="podi-karivepaku">
-        <img class="catalog-item-img" alt="Karivepaku Karapodi" src="Assets/Karivepaku_Karapodi.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Karivepaku Karapodi</h4>
-          <p class="catalog-item-desc">Fresh, aromatic curry leaves roasted with lentils and spices. Rich in iron and
-            fibers, healthy and extremely delicious.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹89 <span>₹115</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-karivepaku-100"
-                data-name="Karivepaku Karapodi (100g)" data-price="89" data-img="Assets/Karivepaku_Karapodi.png"
-                data-weight="100g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹169 <span>₹211</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-karivepaku-250"
-                data-name="Karivepaku Karapodi (250g)" data-price="169" data-img="Assets/Karivepaku_Karapodi.png"
-                data-weight="250g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Dhaniyala Karapodi (Idli Podi) -->
-      <div class="catalog-row-item product-card" data-name="dhinayala karapodi coriander seed" data-id="podi-dhinayala">
-        <img class="catalog-item-img" alt="Dhaniyala Karapodi" src="Assets/Dhinayala_Karapodi.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Dhaniyala Karapodi (Idli Podi)</h4>
-          <p class="catalog-item-desc">Roasted coriander seeds blend providing a refreshing, herbaceous tangy flavor.
-            Ideal with idli, rice, and upma.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹89 <span>₹115</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-dhinayala-100"
-                data-name="Dhinayala Karapodi (100g)" data-price="89" data-img="Assets/Dhinayala_Karapodi.png"
-                data-weight="100g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹179 <span>₹230</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-dhinayala-250"
-                data-name="Dhinayala Karapodi (250g)" data-price="179" data-img="Assets/Dhinayala_Karapodi.png"
-                data-weight="250g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Kandi Podi -->
-      <div class="catalog-row-item product-card" data-name="kandi podi roasted dal" data-id="podi-kandi">
-        <img class="catalog-item-img" alt="Kandi Podi" src="Assets/Kandi_Podi.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Kandi Podi</h4>
-          <p class="catalog-item-desc">A classic Andhra roasted dal powder. Mix with hot ghee and rice for a comforting,
-            authentic home-style meal.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹89 <span>₹115</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-kandi-100" data-name="Kandi Podi (100g)"
-                data-price="89" data-img="Assets/Kandi_Podi.png" data-weight="100g" style="margin-top: 0;">Add
-                +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹179 <span>₹230</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-kandi-250" data-name="Kandi Podi (250g)"
-                data-price="179" data-img="Assets/Kandi_Podi.png" data-weight="250g" style="margin-top: 0;">Add
-                +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Nuvvu Karam -->
-      <div class="catalog-row-item product-card" data-name="nuvvu karam sesame seed" data-id="podi-nuvvu">
-        <img class="catalog-item-img" alt="Nuvvu Karam" src="Assets/Nuvvu_Karam.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Nuvvu Karam</h4>
-          <p class="catalog-item-desc">A rich sesame spice powder providing a nutty aroma, high calcium content, and
-            delicious spicy heat.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹99 <span>₹128</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-nuvvu-100" data-name="Nuvvu Karam (100g)"
-                data-price="99" data-img="Assets/Nuvvu_Karam.png" data-weight="100g" style="margin-top: 0;">Add
-                +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹199 <span>₹252</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-nuvvu-250" data-name="Nuvvu Karam (250g)"
-                data-price="199" data-img="Assets/Nuvvu_Karam.png" data-weight="250g" style="margin-top: 0;">Add
-                +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Puliogare Powder -->
-      <div class="catalog-row-item product-card" data-name="puliogare powder tamarind rice" data-id="podi-puliogare">
-        <img class="catalog-item-img" alt="Puliogare Powder" src="Assets/Puliyogare_Powder.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Puliogare Powder</h4>
-          <p class="catalog-item-desc">Tangy, sweet and spicy tamarind rice mix. Just mix with boiled rice and peanuts
-            for temple-style Pulihora.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹109 <span>₹141</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-puliogare-100"
-                data-name="Puliogare Powder (100g)" data-price="109" data-img="Assets/Puliyogare_Powder.png"
-                data-weight="100g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹219 <span>₹279</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-puliogare-250"
-                data-name="Puliogare Powder (250g)" data-price="219" data-img="Assets/Puliyogare_Powder.png"
-                data-weight="250g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Nalla Karam -->
-      <div class="catalog-row-item product-card" data-name="nalla karam coriander black" data-id="podi-nallakaram">
-        <img class="catalog-item-img" alt="Nalla Karam" src="Assets/Nalla_Karam.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Nalla Karam</h4>
-          <p class="catalog-item-desc">Traditional dark spice blend made with coriander seeds, black gram, tamarind, and
-            roasted garlic. Earthy and tangy.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹109 <span>₹141</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-nallakaram-100"
-                data-name="Nalla Karam (100g)" data-price="109" data-img="Assets/Nalla_Karam.png" data-weight="100g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹229 <span>₹289</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-nallakaram-250"
-                data-name="Nalla Karam (250g)" data-price="229" data-img="Assets/Nalla_Karam.png" data-weight="250g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Kobbari Karam -->
-      <div class="catalog-row-item product-card" data-name="kobbari karam coconut black gram"
-        data-id="podi-kobbarikaram">
-        <img class="catalog-item-img" alt="Kobbari Karam" src="Assets/Kobbari_Karam.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Kobbari Karam</h4>
-          <p class="catalog-item-desc">Delicious dry coconut flakes roasted with lentils and garlic. A sweet-savory
-            spice powder that elevates simple rice or breakfast items.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹149 <span>₹199</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-kobbarikaram-100"
-                data-name="Kobbari Karam (100g)" data-price="149" data-img="Assets/Kobbari_Karam.png" data-weight="100g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹339 <span>₹435</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="podi-kobbarikaram-250"
-                data-name="Kobbari Karam (250g)" data-price="339" data-img="Assets/Kobbari_Karam.png" data-weight="250g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
+  <!-- Dynamic Catalog List Container -->
+  <main class="container-max" id="catalogMainContainer">
+    <div id="catalogLoadingIndicator" style="text-align: center; padding: 60px 16px; color: var(--color-on-surface-variant);">
+      <div class="app-spinner-ring" style="margin: 0 auto 16px; width: 36px; height: 36px; border-width: 3px;"></div>
+      <p style="font-size: 16px; font-weight: 600; color: var(--color-primary); margin-bottom: 4px;">Loading Live Menu...</p>
+      <p style="font-size: 13px; color: var(--color-on-surface-variant);">Fetching the freshest recipes and daily specials directly from our kitchen database.</p>
     </div>
-
-    <!-- 2. SWEETS SECTION -->
-    <h3 class="font-headline-lg catalog-category-header" id="sweets-section">Sweets</h3>
-    <div class="catalog-list">
-
-      <!-- Ravva Laddu -->
-      <div class="catalog-row-item sweet-card" data-name="ravva laddu semolina jaggery" data-id="sweet-ravva">
-        <img class="catalog-item-img" alt="Ravva Laddu" src="Assets/Ravva_Laddu.jpeg">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Ravva Laddu</h4>
-          <p class="catalog-item-desc">Semolina (sooji) based spheres bound with pure ghee, sugar, coconut flakes,
-            cashews, and raisins.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹149 <span>₹189</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="sweet-ravva-250"
-                data-name="Ravva Laddu (250g)" data-price="149" data-img="Assets/Ravva_Laddu.jpeg" data-weight="250g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">500g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹219 <span>₹289</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="sweet-ravva-500"
-                data-name="Ravva Laddu (500g)" data-price="219" data-img="Assets/Ravva_Laddu.jpeg" data-weight="500g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sunnundalu -->
-      <div class="catalog-row-item sweet-card" data-name="sunnundalu sweet urad dal" data-id="sweet-sunnundalu">
-        <img class="catalog-item-img" alt="Sunnundalu" src="Assets/Sunnundalu.jpeg">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Sunnundalu</h4>
-          <p class="catalog-item-desc">Prepared from fine black gram dal flour, roasted ghee, and jaggery. An authentic
-            protein-rich Andhra treat.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">250g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹189 <span>₹249</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="sweet-sunnundalu-250"
-                data-name="Sunnundalu (250g)" data-price="189" data-img="Assets/Sunnundalu.jpeg" data-weight="250g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">500g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹309 <span>₹399</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="sweet-sunnundalu-500"
-                data-name="Sunnundalu (500g)" data-price="309" data-img="Assets/Sunnundalu.jpeg" data-weight="500g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- 3. SPECIAL DELICACIES SECTION -->
-    <h3 class="font-headline-lg catalog-category-header" id="delicacies-section">Special Delicacies</h3>
-    <div class="catalog-list">
-
-      <!-- Coco Bliss -->
-      <div class="catalog-row-item delicacy-item" data-name="coco bliss pudding coconut dessert"
-        data-id="delicacy-cocobliss">
-        <img class="catalog-item-img" alt="Coco Bliss" src="Assets/cocoBliss.jpeg">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Coco Bliss</h4>
-          <p class="catalog-item-desc">A premium transparent milk pudding dessert prepared with fresh coconut cream.
-            Mildly sweet and extremely cooling.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹79 <span>₹100</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="delicacy-cocobliss"
-                data-name="Coco Bliss (100g)" data-price="79" data-img="Assets/cocoBliss.jpeg" data-weight="100g"
-                style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Junnu -->
-      <div class="catalog-row-item delicacy-item" data-name="junnu steamed milk pudding colostrum"
-        data-id="delicacy-junnu">
-        <img class="catalog-item-img" alt="Junnu" src="Assets/Junnu.png">
-        <div class="catalog-item-details">
-          <h4 class="catalog-item-name">Junnu</h4>
-          <p class="catalog-item-desc">Steamed milk pudding made with premium colostrum milk, sweetened with organic
-            jaggery, black pepper, and cardamom.</p>
-        </div>
-        <div class="catalog-item-prices">
-          <div class="catalog-price-row">
-            <span class="font-label-sm">100g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹99 <span>₹120</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="delicacy-junnu-100" data-name="Junnu (100g)"
-                data-price="99" data-img="Assets/Junnu.png" data-weight="100g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-          <div class="catalog-price-row">
-            <span class="font-label-sm">500g Pack</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="catalog-price-tag">₹499 <span>₹600</span></span>
-              <button class="delicacy-add-btn add-to-cart-quick" data-id="delicacy-junnu-500" data-name="Junnu (500g)"
-                data-price="499" data-img="Assets/Junnu.png" data-weight="500g" style="margin-top: 0;">Add +</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
+    <div id="dynamicCatalogMount"></div>
   </main>
 
   <!-- Footer -->
@@ -838,8 +449,164 @@
     </div>
   </div>
 
-  <!-- JavaScript file -->
+  <!-- Multi-Tenant Auth Modal (Sign In / Register / Account) -->
+  <div class="auth-overlay" id="authModalOverlay">
+    <div class="auth-modal" id="authModal">
+      <button class="auth-close-btn" id="authCloseBtn" aria-label="Close Authentication Modal">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <!-- Tenant & Security Header -->
+      <div class="auth-header">
+        <div class="auth-brand-badge">
+          <img src="Assets/Brand_logo.png" alt="Bezawada Ruchulu Originals Logo" class="auth-brand-badge-logo">
+          <span class="auth-tenant-tag" id="authTenantTag">Bezawada Ruchulu Originals</span>
+        </div>
+        <h3 class="font-headline-lg auth-title" id="authTitle">Welcome to BRO</h3>
+        <p class="font-body-md auth-subtitle" id="authSubtitle">Welcome to Bezawada Ruchulu Originals</p>
+      </div>
+
+      <!-- Tab Navigation (Sign In / Register) -->
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" class="auth-tab-btn active" id="tabSignInBtn" data-target="signInView">Sign In</button>
+        <button type="button" class="auth-tab-btn" id="tabRegisterBtn" data-target="registerView">Create Account</button>
+      </div>
+
+      <!-- Status Alert Box (Error / Success Messages) -->
+      <div class="auth-alert" id="authAlert" style="display: none;"></div>
+
+      <!-- 1. SIGN IN VIEW -->
+      <div class="auth-view-content active" id="signInView">
+        <form id="signInForm" class="auth-form" autocomplete="on">
+          <div class="auth-form-group">
+            <label class="auth-label" for="signInEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">mail</span>
+              <input type="email" id="signInEmail" class="auth-input" placeholder="you@example.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="signInPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">lock</span>
+              <input type="password" id="signInPassword" class="auth-input" placeholder="Enter your password" required autocomplete="current-password">
+              <button type="button" class="auth-pwd-toggle" id="toggleSignInPwd" aria-label="Toggle password visibility">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="signInSubmitBtn">
+            <span class="btn-text">Sign In</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-footer-prompt">
+          <span>New to Bezawada Ruchulu?</span>
+          <button type="button" class="auth-switch-link" id="switchToRegisterLink">Create an account</button>
+        </div>
+      </div>
+
+      <!-- 2. REGISTER VIEW -->
+      <div class="auth-view-content" id="registerView" style="display: none;">
+        <form id="registerForm" class="auth-form" autocomplete="on">
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerName">Full Name</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">person</span>
+              <input type="text" id="registerName" class="auth-input" placeholder="Enter your full name" required autocomplete="name">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">mail</span>
+              <input type="email" id="registerEmail" class="auth-input" placeholder="you@example.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">lock</span>
+              <input type="password" id="registerPassword" class="auth-input" placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password">
+              <button type="button" class="auth-pwd-toggle" id="toggleRegPwd" aria-label="Toggle password visibility">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+            <span class="auth-hint">🔒 Your password is safely and securely protected.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="registerSubmitBtn">
+            <span class="btn-text">Create Account</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-footer-prompt">
+          <span>Already have an account?</span>
+          <button type="button" class="auth-switch-link" id="switchToSignInLink">Sign In</button>
+        </div>
+      </div>
+
+      <!-- 3. MY ACCOUNT VIEW (Logged In) -->
+      <div class="auth-view-content" id="accountView" style="display: none;">
+        <div class="auth-profile-card">
+          <div class="profile-avatar">
+            <span class="profile-initial" id="profileInitial">U</span>
+          </div>
+          <div class="profile-details">
+            <h4 class="font-title-md profile-name" id="profileName">User Name</h4>
+            <p class="profile-email" id="profileEmail">user@example.com</p>
+            <div class="profile-badges">
+              <span class="profile-badge badge-role" id="profileRole">Customer</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="security-info-box">
+          <div class="sec-item">
+            <span class="material-symbols-outlined sec-icon">verified_user</span>
+            <div>
+              <strong>Your Data</strong>
+              <p>End-to-End Encrypted</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role-Based Menu -->
+        <div id="roleBasedMenu" class="role-menu-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <!-- Populated dynamically by script.js based on user.role -->
+        </div>
+
+        <!-- Customer Activity / History Panel -->
+        <div id="userActivityPanel" style="display:none; background:#f7f9f7; border:1px solid #d1e7d4; border-radius:8px; padding:10px 12px; margin-bottom:14px; max-height:160px; overflow-y:auto; font-size:12px; text-align:left;">
+          <div style="font-weight:700; color:#0b2e17; margin-bottom:6px;">Recent Saved Activity</div>
+          <div id="userActivityList">Loading...</div>
+        </div>
+
+        <div class="account-actions">
+          <button type="button" class="btn btn-secondary" id="syncOrdersBtn" style="width: 100%;">
+            <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle; margin-right: 6px;">sync</span>
+            Sync Cart &amp; Saved Items
+          </button>
+          <button type="button" class="btn btn-outline-danger" id="signOutBtn" style="width: 100%; margin-top: 10px;">
+            <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle; margin-right: 6px;">logout</span>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript files -->
   <script src="script.js"></script>
+  <script src="nav-menu.js"></script>
+  <script src="live-catalog.js"></script>
 </body>
 
 </html>

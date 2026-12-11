@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog Management Studio | Bezawada Ruchulu Originals</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="Assets/Brand_logo.png">
+  <style>
+    body {
+      background-color: #f6f8f6;
+      color: var(--color-on-surface);
+      min-height: 100vh;
+    }
+
+    .studio-header {
+      background: #0b2e17;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-brand img {
+      height: 40px;
+      width: auto;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .studio-brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: #fff;
+    }
+
+    .studio-brand span {
+      font-size: 12px;
+      color: #e6c677;
+      display: block;
+    }
+
+    .studio-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .studio-container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .studio-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e1e6e1;
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .studio-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #4b554e;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .studio-tab-btn:hover {
+      background: rgba(11, 46, 23, 0.06);
+      color: #0b2e17;
+    }
+
+    .studio-tab-btn.active {
+      background: #0b2e17;
+      color: #fff;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .studio-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(11, 46, 23, 0.06);
+      border: 1px solid #e6ebe6;
+    }
+
+    .studio-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0b2e17;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .f-group {
+      margin-bottom: 14px;
+    }
+
+    .f-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #3a463d;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .f-input,
+    .f-select,
+    .f-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #ced6cf;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .f-input:focus,
+    .f-select:focus,
+    .f-textarea:focus {
+      outline: none;
+      border-color: #0b2e17;
+      box-shadow: 0 0 0 3px rgba(11, 46, 23, 0.1);
+    }
+
+    .sub-box {
+      background: #f9fbf9;
+      border: 1px solid #e1e8e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sub-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0b2e17;
+    }
+
+    .variant-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .media-dropzone {
+      border: 2px dashed #b9c7bb;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: #fcfdfc;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .media-dropzone:hover {
+      border-color: #0b2e17;
+      background: #f2f7f3;
+    }
+
+    .media-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .media-gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .media-slot {
+      border: 1px solid #dce3dd;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-slot.is-main {
+      border: 2px solid #c79a38;
+      box-shadow: 0 2px 8px rgba(199, 154, 56, 0.22);
+    }
+
+    .media-slot img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+      background: #f4f6f4;
+    }
+
+    .media-slot-actions {
+      padding: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      background: #fafbfa;
+      font-size: 11px;
+    }
+
+    .btn-mini {
+      border: 1px solid #ced6cf;
+      background: #fff;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini.main-active {
+      background: #c79a38;
+      color: #fff;
+      border-color: #c79a38;
+    }
+
+    .btn-mini.danger {
+      color: #ba1a1a;
+      border-color: rgba(186, 26, 26, 0.35);
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 2px solid #e1e6e1;
+      color: #4b554e;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .data-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #eef2ee;
+      vertical-align: middle;
+    }
+
+    .thumb-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #f0f2f0;
+      border: 1px solid #e0e5e0;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      background: #e3f3e6;
+      color: #1c5e2b;
+    }
+
+    .badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0b2e17;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      display: none;
+    }
+
+    .toast-banner.error {
+      background: #ba1a1a;
+    }
+
+    .auth-gate-card {
+      max-width: 440px;
+      margin: 40px auto;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <img src="Assets/Brand_logo.png" alt="BRO Logo">
+      <div>
+        <h1>Catalog Management Studio</h1>
+        <span>Bezawada Ruchulu Originals • Multi-Tenant Admin</span>
+      </div>
+    </div>
+    <div class="studio-header-actions">
+      <!-- Centralized Multi-Tenant User Navigation Menu Mount -->
+      <div id="appNavMenuMount"></div>
+    </div>
+  </header>
+
+  <main class="studio-container">
+    <!-- Auth Gate (Shown when not logged in) -->
+    <section id="authGateSection" class="studio-card auth-gate-card" style="display: none;">
+      <h2 class="studio-card-title">Admin Sign In Required</h2>
+      <p style="font-size: 14px; color: #4b554e; margin-bottom: 16px;">
+        Sign in with your tenant account to create categories, manage products, upload images, or run ERP bulk imports.
+      </p>
+      <form id="studioLoginForm">
+        <div class="f-group">
+          <label for="studioEmail">Email Address</label>
+          <input type="email" id="studioEmail" class="f-input" required placeholder="admin@bezawadaruchulu.com">
+        </div>
+        <div class="f-group">
+          <label for="studioPassword">Password</label>
+          <input type="password" id="studioPassword" class="f-input" required placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="studioLoginBtn">Sign In to Studio</button>
+      </form>
+    </section>
+
+    <!-- Main Studio Workspace (Shown when authenticated) -->
+    <section id="studioWorkspace" style="display: none;">
+      <div class="studio-tabs">
+        <button class="studio-tab-btn active" data-tab="categoriesTab">
+          <span class="material-symbols-outlined">category</span> Categories &amp; Subcategories
+        </button>
+        <button class="studio-tab-btn" data-tab="productsTab">
+          <span class="material-symbols-outlined">inventory_2</span> Products
+        </button>
+        <button class="studio-tab-btn" data-tab="bulkTab">
+          <span class="material-symbols-outlined">upload_file</span> ERP Bulk Upload &amp; Verifier
+        </button>
+      </div>
+
+      <!-- TAB 1: CATEGORIES & SUBCATEGORIES -->
+      <div id="categoriesTab" class="studio-tab-panel">
+        <div class="studio-grid">
+          <div class="studio-card">
+            <h2 class="studio-card-title">
+              <span id="catFormTitle">Create / Edit Category</span>
+              <button type="button" class="btn-mini" id="resetCatFormBtn">+ New</button>
+            </h2>
+            <form id="categoryForm">
+              <input type="hidden" id="catIdInput">
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="catNameInput">Category Name *</label>
+                  <input type="text" id="catNameInput" class="f-input" required placeholder="e.g. Spice Powders (Podis)">
+                </div>
+                <div class="f-group">
+                  <label for="catSlugInput">Slug</label>
+                  <input type="text" id="catSlugInput" class="f-input" placeholder="auto-generated">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="catParentSelect">Parent Category (Optional for Subcategory)</label>
+                  <select id="catParentSelect" class="f-select">
+                    <option value="">-- Top-Level Category --</option>
+                  </select>
+                </div>
+                <div class="f-group">
+                  <label for="catOrderInput">Display Order</label>
+                  <input type="number" id="catOrderInput" class="f-input" value="1" min="1">
+                </div>
+              </div>
+
+              <div class="f-group">
+                <label for="catSubtitleInput">Subtitle (Saved inside JSON)</label>
+                <input type="text" id="catSubtitleInput" class="f-input" placeholder="e.g. Stone-ground Andhra podis">
+              </div>
+
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="catTagsInput">Tags (Comma-separated)</label>
+                  <input type="text" id="catTagsInput" class="f-input" placeholder="vegetarian, traditional">
+                </div>
+                <div class="f-group" style="display:flex; align-items:center; gap:8px; padding-top:22px;">
+                  <input type="checkbox" id="catActiveInput" checked>
+                  <label for="catActiveInput" style="margin:0; text-transform:none;">Active on Storefront</label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;" id="saveCatBtn">Save Category</button>
+            </form>
+
+            <!-- Category Image Manager (Max 4, Base64 Option A) -->
+            <div class="sub-box" style="margin-top: 18px;">
+              <div class="sub-box-header">
+                <span>Category Images (Max 4 • jpeg, jpg, png, webp)</span>
+                <span id="catImageCount" style="font-weight:500; color:#4b554e;">0 / 4</span>
+              </div>
+              <p id="catMediaHint" style="font-size:12px; color:#5e6b61; margin:0 0 10px;">
+                Save or select a category first to upload images and choose the Main Pic.
+              </p>
+              <div id="catMediaControls" style="display:none;">
+                <label class="media-dropzone" for="catImageInput">
+                  <span class="material-symbols-outlined" style="font-size:26px; color:#0b2e17;">add_photo_alternate</span>
+                  <div style="font-size:13px; font-weight:600; color:#0b2e17;">Click to Upload Category Image</div>
+                  <div style="font-size:11px; color:#5e6b61;">Auto-compressed for Google Sheets • Max 4 images</div>
+                  <input type="file" id="catImageInput" accept=".jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp" style="display:none;">
+                </label>
+                <div id="catMediaGallery" class="media-gallery-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories List -->
+          <div class="studio-card">
+            <h2 class="studio-card-title">
+              <span>Categories &amp; Subcategories</span>
+              <button type="button" class="btn-mini" id="refreshCatsBtn">↻ Refresh</button>
+            </h2>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pic</th>
+                    <th>Category</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody">
+                  <tr><td colspan="5">Loading categories...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PRODUCTS -->
+      <div id="productsTab" class="studio-tab-panel" style="display: none;">
+        <div class="studio-grid">
+          <div class="studio-card">
+            <h2 class="studio-card-title">
+              <span id="prodFormTitle">Create / Edit Product</span>
+              <button type="button" class="btn-mini" id="resetProdFormBtn">+ New</button>
+            </h2>
+            <form id="productForm">
+              <input type="hidden" id="prodIdInput">
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="prodNameInput">Product Name *</label>
+                  <input type="text" id="prodNameInput" class="f-input" required placeholder="e.g. Kandi Podi">
+                </div>
+                <div class="f-group">
+                  <label for="prodCategorySelect">Category / Subcategory *</label>
+                  <select id="prodCategorySelect" class="f-select" required>
+                    <option value="">-- Select Category --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="prodPriceInput">Base Price / MRP (₹) *</label>
+                  <input type="number" id="prodPriceInput" class="f-input" required min="0" step="1" placeholder="99">
+                </div>
+                <div class="f-group">
+                  <label for="prodSellingPriceInput">Selling Price (₹) *</label>
+                  <input type="number" id="prodSellingPriceInput" class="f-input" required min="0" step="1" placeholder="89">
+                </div>
+              </div>
+
+              <!-- GST / Taxes Box -->
+              <div class="sub-box" style="margin-bottom: 14px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                  <label style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; cursor: pointer; text-transform: none;">
+                    <input type="checkbox" id="prodTaxApplicableInput">
+                    <span>GST / Applicable Taxes</span>
+                  </label>
+                  <div id="taxDropdownGroup" style="display: none; flex: 1; min-width: 220px;">
+                    <label for="prodTaxPercentSelect" style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; text-transform: uppercase;">Tax Percentage (From Utilities)</label>
+                    <select id="prodTaxPercentSelect" class="f-select">
+                      <option value="">-- Select Tax Percentage --</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="f-group">
+                  <label for="prodWeightInput">Base Unit Weight</label>
+                  <input type="text" id="prodWeightInput" class="f-input" placeholder="100g">
+                </div>
+                <div class="f-group">
+                  <label for="prodBadgeInput">Badge (Optional)</label>
+                  <input type="text" id="prodBadgeInput" class="f-input" placeholder="Best Seller / Fresh Daily">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="f-group" style="display:flex; align-items:center; gap:16px; padding-top:6px;">
+                  <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none;">
+                    <input type="checkbox" id="prodStockInput" checked> In Stock
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none;">
+                    <input type="checkbox" id="prodActiveInput" checked> Active
+                  </label>
+                </div>
+              </div>
+
+              <!-- Regional Language Names (Managed cleanly -> saved as reginal_lang_name JSON) -->
+              <div class="sub-box">
+                <div class="sub-box-header">
+                  <span>Regional Language Names (Auto-saved as JSON)</span>
+                </div>
+                <div class="form-row-2">
+                  <div class="f-group" style="margin-bottom:8px;">
+                    <label for="langTeInput">Telugu (te)</label>
+                    <input type="text" id="langTeInput" class="f-input" placeholder="కంది పొడి">
+                  </div>
+                  <div class="f-group" style="margin-bottom:8px;">
+                    <label for="langHiInput">Hindi (hi)</label>
+                    <input type="text" id="langHiInput" class="f-input" placeholder="कंदी पोडी">
+                  </div>
+                  <div class="f-group" style="margin-bottom:0;">
+                    <label for="langTaInput">Tamil (ta)</label>
+                    <input type="text" id="langTaInput" class="f-input" placeholder="Optional">
+                  </div>
+                  <div class="f-group" style="margin-bottom:0;">
+                    <label for="langKnInput">Kannada (kn)</label>
+                    <input type="text" id="langKnInput" class="f-input" placeholder="Optional">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pack Size Variants Builder -->
+              <div class="sub-box">
+                <div class="sub-box-header">
+                  <span>Pack Size Variants</span>
+                  <button type="button" class="btn-mini" id="addVariantBtn">+ Add Size</button>
+                </div>
+                <div id="variantsContainer"></div>
+              </div>
+
+              <!-- Product Description Details -->
+              <div class="sub-box">
+                <div class="sub-box-header">
+                  <span>Product Details (Auto-saved as JSON)</span>
+                </div>
+                <div class="f-group">
+                  <label for="prodShortDescInput">Short Description</label>
+                  <textarea id="prodShortDescInput" class="f-textarea" rows="2" placeholder="Classic roasted toor dal & red chilli powder."></textarea>
+                </div>
+                <div class="f-group">
+                  <label for="prodIngredientsInput">Ingredients (Comma-separated)</label>
+                  <input type="text" id="prodIngredientsInput" class="f-input" placeholder="Toor Dal, Chana Dal, Red Chilli, Cumin, Salt">
+                </div>
+                <div class="f-group" style="margin-bottom:8px;">
+                  <label for="prodTipInput">Serving Tip</label>
+                  <input type="text" id="prodTipInput" class="f-input" placeholder="Mix with hot steamed rice and pure ghee.">
+                </div>
+                <div style="display:flex; gap:16px; font-size:13px;">
+                  <label style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" id="prodVeganInput" checked> 100% Vegetarian / Vegan
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" id="prodNoPreservInput" checked> No Preservatives
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;" id="saveProdBtn">Save Product</button>
+            </form>
+
+            <!-- Product Image Manager (Max 4, Base64 Option A) -->
+            <div class="sub-box" style="margin-top: 18px;">
+              <div class="sub-box-header">
+                <span>Product Images (Max 4 • jpeg, jpg, png, webp)</span>
+                <span id="prodImageCount" style="font-weight:500; color:#4b554e;">0 / 4</span>
+              </div>
+              <p id="prodMediaHint" style="font-size:12px; color:#5e6b61; margin:0 0 10px;">
+                Save or select a product first to upload up to 4 images and set the Main Pic.
+              </p>
+              <div id="prodMediaControls" style="display:none;">
+                <label class="media-dropzone" for="prodImageInput">
+                  <span class="material-symbols-outlined" style="font-size:26px; color:#0b2e17;">add_photo_alternate</span>
+                  <div style="font-size:13px; font-weight:600; color:#0b2e17;">Click to Upload Product Image</div>
+                  <div style="font-size:11px; color:#5e6b61;">Auto-compressed for Google Sheets • Max 4 images</div>
+                  <input type="file" id="prodImageInput" accept=".jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp" style="display:none;">
+                </label>
+                <div id="prodMediaGallery" class="media-gallery-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Products List -->
+          <div class="studio-card">
+            <h2 class="studio-card-title">
+              <span>Products Catalog</span>
+              <button type="button" class="btn-mini" id="refreshProdsBtn">↻ Refresh</button>
+            </h2>
+            <div class="f-group">
+              <input type="text" id="prodSearchInput" class="f-input" placeholder="Search products by name or ID...">
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pic</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                  <tr><td colspan="5">Loading products...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ERP BULK UPLOAD & VERIFIER -->
+      <div id="bulkTab" class="studio-tab-panel" style="display: none;">
+        <div class="studio-card">
+          <h2 class="studio-card-title">ERP Bulk Upload, Template Download &amp; Pre-Upload Verifier</h2>
+          <p style="font-size:14px; color:#4b554e; margin-bottom:18px;">
+            Download a flat, Excel-friendly CSV template (no JSON required), fill in your catalog rows, and run the
+            <strong>Data Verifier</strong> before committing to Google Sheets.
+          </p>
+
+          <div class="form-row-2" style="margin-bottom: 18px;">
+            <div class="sub-box" style="margin-bottom:0;">
+              <div class="sub-box-header">1. Select Target Table &amp; Download Template</div>
+              <div class="f-group">
+                <label for="bulkTypeSelect">Catalog Table</label>
+                <select id="bulkTypeSelect" class="f-select">
+                  <option value="products">Products</option>
+                  <option value="categories">ProductCategories (with Subcategories)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-secondary" id="downloadTemplateBtn" style="width:100%;">
+                <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">download</span>
+                Download CSV Template
+              </button>
+            </div>
+
+            <div class="sub-box" style="margin-bottom:0;">
+              <div class="sub-box-header">2. Upload Filled CSV &amp; Verify</div>
+              <div class="f-group">
+                <label for="bulkCsvInput">Select .CSV File</label>
+                <input type="file" id="bulkCsvInput" accept=".csv,text/csv" class="f-input">
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button type="button" class="btn btn-primary" id="verifyBulkBtn" style="flex:1;" disabled>
+                  Run Data Verifier
+                </button>
+                <button type="button" class="btn btn-primary" id="commitBulkBtn" style="flex:1; background:#c79a38; border-color:#c79a38;" disabled>
+                  Commit Valid Rows
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verification Report -->
+          <div id="bulkReportBox" style="display:none;">
+            <div style="display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap;" id="bulkSummaryBadges"></div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Row #</th>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Operation</th>
+                    <th>Verification</th>
+                    <th>Messages</th>
+                  </tr>
+                </thead>
+                <tbody id="bulkReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="studioToast" class="toast-banner"></div>
+  <script src="nav-menu.js"></script>
+  <script src="admin-catalog.js"></script>
+</body>
+
+</html>
+

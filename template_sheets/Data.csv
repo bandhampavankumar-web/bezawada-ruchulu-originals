@@ -1,0 +1,2 @@
+tenant_id,record_id,user_id,data_type,payload_enc,hmac_tag,created_at,updated_at
+tenant_bro,rec_001,usr_admin_001,product,v2:iv:tag:cipher (encrypted JSON),hmac_signature,2026-10-27T10:00:00Z,2026-10-27T10:00:00Z

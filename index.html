@@ -43,6 +43,9 @@
           <input class="search-input" id="searchInput" placeholder="Search spices, sweets..." type="text">
         </div>
 
+        <!-- Centralized Multi-Tenant User Navigation Menu Mount -->
+        <div id="appNavMenuMount"></div>
+
         <!-- Cart Toggle Button -->
         <button class="icon-btn" id="cartToggleBtn" aria-label="Open Shopping Cart">
           <span class="material-symbols-outlined">shopping_cart</span>
@@ -84,7 +87,7 @@
           <div class="hero-circle-bg"></div>
           <!-- Main Hero Image (local container composition) -->
           <img class="hero-img" alt="Composition of traditional Indian spice powders"
-            src="Assets/Karivepaku Karapodi - product image.png">
+            src="Assets/Karivepaku_Karapodi.png">
         </div>
       </div>
     </section>
@@ -123,6 +126,33 @@
           <h3 class="font-title-md benefit-title">Made with Love</h3>
           <p class="font-body-md" style="color: var(--color-on-surface-variant); font-size: 14px;">Prepared using
             traditional home recipes passed through generations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fresh Counter Menu & Millet Specials -->
+    <section class="products-section" id="counter-menu-section" style="background-color: var(--color-surface-container-low, #f4f6f4); padding: 48px 0; border-bottom: 1px solid rgba(114, 121, 113, 0.1);">
+      <div class="container-max">
+        <div class="section-header-row" style="margin-bottom: 24px;">
+          <div class="section-title-group">
+            <h2 class="font-headline-lg" style="color: var(--color-primary, #0b2e17);">Fresh Counter Menu &amp; Millet Specials</h2>
+            <p class="font-body-md" style="color: var(--color-on-surface-variant, #5e6b61);">Nutritious Millet Breakfast Bowls, Herbal Ambali, and Pure Coconut Milk</p>
+          </div>
+          <div class="section-badges">
+            <span class="font-label-sm badge" style="background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9;">Fresh Daily</span>
+            <span class="font-label-sm badge badge-highlight">Wholesome &amp; Healthy</span>
+          </div>
+        </div>
+
+        <div id="homeCounterMenuMount" class="products-grid">
+          <!-- Populated dynamically by live-catalog.js -->
+        </div>
+
+        <div style="text-align: center; margin-top: 36px;">
+          <a href="catalog.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 12px 28px; font-size: 15px; border-radius: 999px;">
+            <span>Browse Full Digital Brochure (25 Items)</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+          </a>
         </div>
       </div>
     </section>
@@ -618,6 +648,13 @@
         <p class="footer-desc">
           Traditional Taste, Authentic Goodness. 100% Homemade and Vegetarian recipes from the heart of Vijayawada.
         </p>
+        <p class="footer-desc" style="font-size: 13px; opacity: 0.85;">
+          <strong>BEZAWADA RUCHULU ORIGINALS</strong><br>
+          Flat No 111, Vandana Sai Nivas, near Arekere Sai Baba Temple,<br>
+          80 Ft Sir M Visveswarayya Road, Arekere, Bangalore, Karnataka - 560076<br>
+          Ph: +91 9061839999 · Email: bezawadaruchuluoriginals@gmail.com<br>
+          Udyam Reg. No.: UDYAM-KR-03-0804183
+        </p>
         <div class="footer-social-links">
           <a class="footer-social-btn" href="https://instagram.com/bezawadaruchulu.originals" target="_blank"
             rel="noopener" aria-label="Instagram">
@@ -645,6 +682,8 @@
         <ul class="footer-links" style="margin-bottom: 16px;">
           <li class="footer-link-item"><a href="https://wa.me/919061839999">Bulk Orders</a></li>
           <li class="footer-link-item"><a href="https://wa.me/919061839999">Support</a></li>
+          <li class="footer-link-item"><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li class="footer-link-item"><a href="data-deletion.html">Data Deletion</a></li>
         </ul>
         <div class="fssai-badge-container"
           style="display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; margin-top: 16px;">
@@ -665,6 +704,10 @@
             <span class="material-symbols-outlined">send</span>
           </button>
         </form>
+        <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.85);cursor:pointer;line-height:1.4;">
+          <input type="checkbox" id="newsletterConsent" required style="margin-top:2px;accent-color:#d3a52e;">
+          <span>I agree to receive updates and consent to data processing under the <a href="privacy-policy.html" style="color:#f3d27a;text-decoration:underline;">Privacy &amp; DPDP Policy</a>.</span>
+        </label>
       </div>
     </div>
 
@@ -854,8 +897,180 @@
     </div>
   </div>
 
-  <!-- JavaScript file -->
+  <!-- Multi-Tenant Auth Modal (Sign In / Register / Account) -->
+  <div class="auth-overlay" id="authModalOverlay">
+    <div class="auth-modal" id="authModal">
+      <button class="auth-close-btn" id="authCloseBtn" aria-label="Close Authentication Modal">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <!-- Tenant & Security Header -->
+      <div class="auth-header">
+        <div class="auth-brand-badge">
+          <img src="Assets/Brand_logo.png" alt="Bezawada Ruchulu Originals Logo" class="auth-brand-badge-logo">
+          <span class="auth-tenant-tag" id="authTenantTag">Bezawada Ruchulu Originals</span>
+        </div>
+        <h3 class="font-headline-lg auth-title" id="authTitle">Welcome to BRO</h3>
+        <p class="font-body-md auth-subtitle" id="authSubtitle">Welcome to Bezawada Ruchulu Originals</p>
+      </div>
+
+      <!-- Tab Navigation (Sign In / Register) -->
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" class="auth-tab-btn active" id="tabSignInBtn" data-target="signInView">Sign In</button>
+        <button type="button" class="auth-tab-btn" id="tabRegisterBtn" data-target="registerView">Create
+          Account</button>
+      </div>
+
+      <!-- Status Alert Box (Error / Success Messages) -->
+      <div class="auth-alert" id="authAlert" style="display: none;"></div>
+
+      <!-- 1. SIGN IN VIEW -->
+      <div class="auth-view-content active" id="signInView">
+        <form id="signInForm" class="auth-form" autocomplete="on">
+          <div class="auth-form-group">
+            <label class="auth-label" for="signInEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">mail</span>
+              <input type="email" id="signInEmail" class="auth-input" placeholder="you@example.com" required
+                autocomplete="email">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="signInPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">lock</span>
+              <input type="password" id="signInPassword" class="auth-input" placeholder="Enter your password" required
+                autocomplete="current-password">
+              <button type="button" class="auth-pwd-toggle" id="toggleSignInPwd"
+                aria-label="Toggle password visibility">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="signInSubmitBtn">
+            <span class="btn-text">Sign In</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-footer-prompt">
+          <span>New to Bezawada Ruchulu?</span>
+          <button type="button" class="auth-switch-link" id="switchToRegisterLink">Create an account</button>
+        </div>
+      </div>
+
+      <!-- 2. REGISTER VIEW -->
+      <div class="auth-view-content" id="registerView" style="display: none;">
+        <form id="registerForm" class="auth-form" autocomplete="on">
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerName">Full Name</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">person</span>
+              <input type="text" id="registerName" class="auth-input" placeholder="Enter your full name" required
+                autocomplete="name">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">mail</span>
+              <input type="email" id="registerEmail" class="auth-input" placeholder="you@example.com" required
+                autocomplete="email">
+            </div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="registerPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">lock</span>
+              <input type="password" id="registerPassword" class="auth-input" placeholder="Min. 6 characters"
+                minlength="6" required autocomplete="new-password">
+              <button type="button" class="auth-pwd-toggle" id="toggleRegPwd" aria-label="Toggle password visibility">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
+            <span class="auth-hint">🔒 Your password is safely and securely protected.</span>
+          </div>
+
+          <div class="auth-form-group" style="margin-top: 4px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--color-on-surface-variant);cursor:pointer;line-height:1.45;">
+              <input type="checkbox" id="registerConsent" required style="margin-top:3px;">
+              <span>I consent to <strong>BEZAWADA RUCHULU ORIGINALS</strong> processing my name and email for account access and order updates as described in the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy &amp; DPDP Act Notice</a>.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="registerSubmitBtn">
+            <span class="btn-text">Create Account</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-footer-prompt">
+          <span>Already have an account?</span>
+          <button type="button" class="auth-switch-link" id="switchToSignInLink">Sign In</button>
+        </div>
+      </div>
+
+      <!-- 3. MY ACCOUNT VIEW (Logged In) -->
+      <div class="auth-view-content" id="accountView" style="display: none;">
+        <div class="auth-profile-card">
+          <div class="profile-avatar">
+            <span class="profile-initial" id="profileInitial">U</span>
+          </div>
+          <div class="profile-details">
+            <h4 class="font-title-md profile-name" id="profileName">User Name</h4>
+            <p class="profile-email" id="profileEmail">user@example.com</p>
+            <div class="profile-badges">
+              <span class="profile-badge badge-role" id="profileRole">Customer</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="security-info-box">
+          <div class="sec-item">
+            <span class="material-symbols-outlined sec-icon">verified_user</span>
+            <div>
+              <strong>Your Data</strong>
+              <p>End-to-End Encrypted</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role-Based Menu -->
+        <div id="roleBasedMenu" class="role-menu-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <!-- Populated dynamically by script.js based on user.role -->
+        </div>
+
+        <!-- Customer Activity / History Panel -->
+        <div id="userActivityPanel" style="display:none; background:#f7f9f7; border:1px solid #d1e7d4; border-radius:8px; padding:10px 12px; margin-bottom:14px; max-height:160px; overflow-y:auto; font-size:12px; text-align:left;">
+          <div style="font-weight:700; color:#0b2e17; margin-bottom:6px;">Recent Saved Activity</div>
+          <div id="userActivityList">Loading...</div>
+        </div>
+
+        <div class="account-actions">
+          <button type="button" class="btn btn-secondary" id="syncOrdersBtn" style="width: 100%;">
+            <span class="material-symbols-outlined"
+              style="font-size: 18px; vertical-align: middle; margin-right: 6px;">sync</span>
+            Sync Cart &amp; Saved Items
+          </button>
+          <button type="button" class="btn btn-outline-danger" id="signOutBtn" style="width: 100%; margin-top: 10px;">
+            <span class="material-symbols-outlined"
+              style="font-size: 18px; vertical-align: middle; margin-right: 6px;">logout</span>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript files -->
   <script src="script.js"></script>
+  <script src="nav-menu.js"></script>
+  <script src="live-catalog.js"></script>
 </body>
 
 </html>

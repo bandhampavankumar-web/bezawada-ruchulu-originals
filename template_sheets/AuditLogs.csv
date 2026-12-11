@@ -1,0 +1,2 @@
+tenant_id,log_id,timestamp,user_id,action,ip_address
+tenant_bro,log_001,2026-10-27T10:00:00Z,usr_admin_001,USER_REGISTER,127.0.0.1

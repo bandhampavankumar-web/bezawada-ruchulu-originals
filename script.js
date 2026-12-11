@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCart();
   setupEventListeners();
   initFeedbackPopup();
+  initAuth();
 });
 
 // Setup Event Listeners
@@ -120,10 +121,15 @@ function setupEventListeners() {
     newsletterForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const emailInput = newsletterForm.querySelector(".newsletter-input");
+      const consentCheckbox = document.getElementById("newsletterConsent");
       const submitBtn = newsletterForm.querySelector(".newsletter-btn");
       const email = emailInput.value.trim();
       
       if (!email) return;
+      if (consentCheckbox && !consentCheckbox.checked) {
+        alert("Please confirm consent to our Privacy & DPDP Policy to subscribe.");
+        return;
+      }
 
       submitBtn.disabled = true;
       emailInput.disabled = true;
@@ -136,10 +142,14 @@ function setupEventListeners() {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify({
+          email: email,
+          consent_dpdp: true,
+          consent_at: new Date().toISOString()
+        })
       })
       .then(() => {
-        alert("Thank you for subscribing! Your email has been added to our newsletter sheet.");
+        alert("Thank you for subscribing to our newsletter!");
         newsletterForm.reset();
         
         // Trigger We-Care feedback popup after subscription
@@ -678,3 +688,513 @@ function initFeedbackPopup() {
     });
   }
 }
+
+// ========================================================
+// Multi-Tenant Authentication & Customer Account Manager
+// ========================================================
+function initAuth() {
+  const authToggleBtn = document.getElementById("authToggleBtn");
+  const authOverlay = document.getElementById("authModalOverlay");
+  const authModal = document.getElementById("authModal");
+  const authCloseBtn = document.getElementById("authCloseBtn");
+  const authAlert = document.getElementById("authAlert");
+  const authActiveDot = document.getElementById("authActiveDot");
+
+  const tabSignInBtn = document.getElementById("tabSignInBtn");
+  const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+  const authTabs = document.getElementById("authTabs");
+
+  const signInView = document.getElementById("signInView");
+  const registerView = document.getElementById("registerView");
+  const accountView = document.getElementById("accountView");
+
+  const signInForm = document.getElementById("signInForm");
+  const registerForm = document.getElementById("registerForm");
+  const signOutBtn = document.getElementById("signOutBtn");
+  const syncOrdersBtn = document.getElementById("syncOrdersBtn");
+
+  const switchToRegisterLink = document.getElementById("switchToRegisterLink");
+  const switchToSignInLink = document.getElementById("switchToSignInLink");
+
+  const toggleSignInPwd = document.getElementById("toggleSignInPwd");
+  const toggleRegPwd = document.getElementById("toggleRegPwd");
+
+  if (!authOverlay) return;
+
+  let currentUser = null;
+
+  // Check existing session
+  checkSession();
+
+  // Open / Close Modal
+  if (authToggleBtn) {
+    authToggleBtn.addEventListener("click", () => {
+      openAuthModal();
+    });
+  }
+
+  if (authCloseBtn) {
+    authCloseBtn.addEventListener("click", closeAuthModal);
+  }
+
+  authOverlay.addEventListener("click", (e) => {
+    if (e.target === authOverlay) {
+      closeAuthModal();
+    }
+  });
+
+  // Password Visibility Toggles
+  if (toggleSignInPwd) {
+    toggleSignInPwd.addEventListener("click", () => {
+      const input = document.getElementById("signInPassword");
+      const icon = toggleSignInPwd.querySelector("span");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "visibility_off";
+      } else {
+        input.type = "password";
+        icon.textContent = "visibility";
+      }
+    });
+  }
+
+  if (toggleRegPwd) {
+    toggleRegPwd.addEventListener("click", () => {
+      const input = document.getElementById("registerPassword");
+      const icon = toggleRegPwd.querySelector("span");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "visibility_off";
+      } else {
+        input.type = "password";
+        icon.textContent = "visibility";
+      }
+    });
+  }
+
+  // Tab Switchers
+  if (tabSignInBtn) {
+    tabSignInBtn.addEventListener("click", () => switchTab("signInView"));
+  }
+  if (tabRegisterBtn) {
+    tabRegisterBtn.addEventListener("click", () => switchTab("registerView"));
+  }
+  if (switchToRegisterLink) {
+    switchToRegisterLink.addEventListener("click", () => switchTab("registerView"));
+  }
+  if (switchToSignInLink) {
+    switchToSignInLink.addEventListener("click", () => switchTab("signInView"));
+  }
+
+  function openAuthModal() {
+    clearAlert();
+    authOverlay.classList.add("active");
+    if (currentUser) {
+      renderAccountView(currentUser);
+    } else {
+      switchTab("signInView");
+    }
+  }
+
+  // Expose globally for centralized navigation menu
+  window.openAuthModal = openAuthModal;
+  window.closeAuthModal = closeAuthModal;
+
+  function closeAuthModal() {
+    authOverlay.classList.remove("active");
+    clearAlert();
+  }
+
+  function switchTab(viewId) {
+    clearAlert();
+    if (viewId === "signInView") {
+      tabSignInBtn.classList.add("active");
+      tabRegisterBtn.classList.remove("active");
+      signInView.style.display = "block";
+      registerView.style.display = "none";
+      accountView.style.display = "none";
+      authTabs.style.display = "flex";
+      document.getElementById("authTitle").textContent = "Welcome to BRO";
+      document.getElementById("authSubtitle").textContent = "Sign in to access your authentic cart & orders";
+    } else if (viewId === "registerView") {
+      tabRegisterBtn.classList.add("active");
+      tabSignInBtn.classList.remove("active");
+      signInView.style.display = "none";
+      registerView.style.display = "block";
+      accountView.style.display = "none";
+      authTabs.style.display = "flex";
+      document.getElementById("authTitle").textContent = "Create an Account";
+      document.getElementById("authSubtitle").textContent = "Register with Bezawada Ruchulu Originals";
+    }
+  }
+
+  function showAlert(msg, type = "error") {
+    authAlert.textContent = msg;
+    authAlert.className = `auth-alert ${type}`;
+    authAlert.style.display = "block";
+  }
+
+  function clearAlert() {
+    authAlert.style.display = "none";
+    authAlert.textContent = "";
+  }
+
+  // Check Token Session
+  async function checkSession() {
+    const token = localStorage.getItem("bro-auth-token");
+    if (!token) {
+      updateNavAuthState(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/me", {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "x-tenant-id": "tenant_bro"
+        }
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.user) {
+          currentUser = data.user;
+          updateNavAuthState(true, currentUser);
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("Session verification error:", e);
+    }
+
+    // Invalid or expired token
+    localStorage.removeItem("bro-auth-token");
+    currentUser = null;
+    updateNavAuthState(false);
+  }
+
+  function updateNavAuthState(isLoggedIn, user = null) {
+    if (!authToggleBtn) return;
+    const authIcon = document.getElementById("authIcon");
+    let avatarBadge = document.getElementById("navAvatarBadge");
+
+    if (isLoggedIn && user) {
+      if (authActiveDot) authActiveDot.classList.add("active");
+      const firstName = (user.name || "User").split(" ")[0];
+      const initial = (user.name || "U").charAt(0).toUpperCase();
+
+      if (authIcon) authIcon.style.display = "none";
+      if (!avatarBadge) {
+        avatarBadge = document.createElement("span");
+        avatarBadge.id = "navAvatarBadge";
+        avatarBadge.className = "nav-avatar-badge";
+        authToggleBtn.insertBefore(avatarBadge, authActiveDot || null);
+      }
+      avatarBadge.innerHTML = `<span class="nav-avatar-circle">${initial}</span><span>${firstName}</span>`;
+      avatarBadge.style.display = "inline-flex";
+      authToggleBtn.setAttribute("title", `Signed in as ${user.name} (${user.role || "customer"})`);
+    } else {
+      if (authActiveDot) authActiveDot.classList.remove("active");
+      if (authIcon) authIcon.style.display = "";
+      if (avatarBadge) avatarBadge.style.display = "none";
+      authToggleBtn.setAttribute("title", "Sign In / My Account");
+    }
+  }
+
+  function renderAccountView(user) {
+    authTabs.style.display = "none";
+    signInView.style.display = "none";
+    registerView.style.display = "none";
+    accountView.style.display = "block";
+
+    const isAdmin = user.role === "tenant_admin" || user.role === "admin";
+    document.getElementById("authTitle").textContent = "My Account";
+    document.getElementById("authSubtitle").textContent = isAdmin ? "Tenant Admin Portal" : "Customer Portal";
+
+    document.getElementById("profileName").textContent = user.name || "Customer";
+    document.getElementById("profileEmail").textContent = user.email || "";
+    document.getElementById("profileRole").textContent = user.role || "customer";
+    const profileTenant = document.getElementById("profileTenant");
+    if (profileTenant) {
+      profileTenant.textContent = user.tenant_id || "tenant_bro";
+    }
+
+    const initial = (user.name || "U").charAt(0).toUpperCase();
+    document.getElementById("profileInitial").textContent = initial;
+
+    // Populate Role-Based Menu
+    const roleMenu = document.getElementById("roleBasedMenu");
+    const activityPanel = document.getElementById("userActivityPanel");
+    if (activityPanel) activityPanel.style.display = "none";
+
+    if (roleMenu) {
+      let menuHtml = "";
+      if (isAdmin) {
+        menuHtml += `
+          <a href="admin-catalog.html" class="btn btn-primary" style="width:100%; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:18px;">inventory_2</span>
+            Catalog Management Studio
+          </a>
+        `;
+      }
+      menuHtml += `
+        <button type="button" class="btn btn-secondary" id="viewActivityBtn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;">history</span>
+          Track My Activity &amp; Saved Carts
+        </button>
+      `;
+      roleMenu.innerHTML = menuHtml;
+
+      const viewActivityBtn = document.getElementById("viewActivityBtn");
+      if (viewActivityBtn) {
+        viewActivityBtn.addEventListener("click", toggleUserActivity);
+      }
+    }
+  }
+
+  async function toggleUserActivity() {
+    const panel = document.getElementById("userActivityPanel");
+    const listEl = document.getElementById("userActivityList");
+    if (!panel || !listEl) return;
+
+    if (panel.style.display === "block") {
+      panel.style.display = "none";
+      return;
+    }
+
+    panel.style.display = "block";
+    listEl.textContent = "Loading your encrypted activity...";
+
+    const token = localStorage.getItem("bro-auth-token");
+    if (!token) return;
+
+    try {
+      const res = await fetch("/api/data?limit=10", {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "x-tenant-id": "tenant_bro"
+        }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        listEl.textContent = data.error || "Could not load activity.";
+        return;
+      }
+
+      if (!data.records || data.records.length === 0) {
+        listEl.innerHTML = '<div style="color:#5e6b61;">No saved activity yet. Click "Sync Cart &amp; Saved Items" to save your current cart.</div>';
+        return;
+      }
+
+      listEl.innerHTML = data.records
+        .slice()
+        .reverse()
+        .map(rec => {
+          const when = rec.created_at ? new Date(rec.created_at).toLocaleString() : "";
+          const items = rec.payload && Array.isArray(rec.payload.cart) ? rec.payload.cart : [];
+          const summary = items.length > 0
+            ? items.map(i => `${i.name} × ${i.qty}`).join(", ")
+            : (rec.data_type || "Activity");
+          return `
+            <div style="padding:6px 0; border-bottom:1px solid #e2ece4;">
+              <div style="font-weight:600; color:#0b2e17;">${rec.data_type || "record"} • ${when}</div>
+              <div style="color:#4b554e;">${summary}</div>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      listEl.textContent = "Unable to load activity right now.";
+    }
+  }
+
+  // Handle Sign In Submit
+  if (signInForm) {
+    signInForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const email = document.getElementById("signInEmail").value.trim();
+      const password = document.getElementById("signInPassword").value;
+      const submitBtn = document.getElementById("signInSubmitBtn");
+      const btnText = submitBtn.querySelector(".btn-text");
+
+      submitBtn.disabled = true;
+      btnText.textContent = "Verifying...";
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant_bro"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success && data.token) {
+          localStorage.setItem("bro-auth-token", data.token);
+          if (data.user) {
+            localStorage.setItem("bro-user-profile", JSON.stringify(data.user));
+          }
+          currentUser = data.user;
+          updateNavAuthState(true, currentUser);
+          if (typeof window.reloadAppNavMenu === "function") window.reloadAppNavMenu();
+          showAlert("Sign in successful!", "success");
+          setTimeout(() => {
+            clearAlert();
+            renderAccountView(currentUser);
+          }, 800);
+        } else {
+          showAlert(data.error || "Invalid credentials. Please try again.");
+        }
+      } catch (err) {
+        console.error("Login error:", err);
+        showAlert("Unable to connect to the service. Please try again later.");
+      } finally {
+        submitBtn.disabled = false;
+        btnText.textContent = "Sign In";
+      }
+    });
+  }
+
+  // Handle Register Submit
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const name = document.getElementById("registerName").value.trim();
+      const email = document.getElementById("registerEmail").value.trim();
+      const password = document.getElementById("registerPassword").value;
+      const consentCheckbox = document.getElementById("registerConsent");
+      const submitBtn = document.getElementById("registerSubmitBtn");
+      const btnText = submitBtn.querySelector(".btn-text");
+
+      if (consentCheckbox && !consentCheckbox.checked) {
+        showAlert("Please accept the Privacy & DPDP Act Notice to create an account.");
+        return;
+      }
+
+      if (password.length < 6) {
+        showAlert("Password must be at least 6 characters.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      btnText.textContent = "Creating Account...";
+
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": "tenant_bro"
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            consentAccepted: consentCheckbox ? consentCheckbox.checked : true
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success && data.token) {
+          localStorage.setItem("bro-auth-token", data.token);
+          if (data.user) {
+            localStorage.setItem("bro-user-profile", JSON.stringify(data.user));
+          }
+          currentUser = data.user;
+          updateNavAuthState(true, currentUser);
+          if (typeof window.reloadAppNavMenu === "function") window.reloadAppNavMenu();
+          showAlert("Account created successfully!", "success");
+          setTimeout(() => {
+            clearAlert();
+            renderAccountView(currentUser);
+          }, 900);
+        } else {
+          showAlert(data.error || "Registration failed. Please try again.");
+        }
+      } catch (err) {
+        console.error("Register error:", err);
+        showAlert("Server connection error. Please try again later.");
+      } finally {
+        submitBtn.disabled = false;
+        btnText.textContent = "Create Account";
+      }
+    });
+  }
+
+  // Handle Sign Out
+  if (signOutBtn) {
+    signOutBtn.addEventListener("click", () => {
+      localStorage.removeItem("bro-auth-token");
+      currentUser = null;
+      updateNavAuthState(false);
+      if (typeof window.reloadAppNavMenu === "function") window.reloadAppNavMenu();
+      showAlert("You have signed out.", "success");
+      setTimeout(() => {
+        closeAuthModal();
+      }, 700);
+    });
+  }
+
+  // Sync Cart to Encrypted Database
+  if (syncOrdersBtn) {
+    syncOrdersBtn.addEventListener("click", async () => {
+      const token = localStorage.getItem("bro-auth-token");
+      if (!token) return;
+
+      syncOrdersBtn.disabled = true;
+      const originalText = syncOrdersBtn.innerHTML;
+      syncOrdersBtn.textContent = "Syncing...";
+
+      try {
+        const res = await fetch("/api/data", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            "x-tenant-id": "tenant_bro"
+          },
+          body: JSON.stringify({
+            dataType: "cart_sync",
+            payload: {
+              cart: cart,
+              syncedAt: new Date().toISOString()
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showAlert("Cart & preferences synchronized successfully!", "success");
+        } else {
+          showAlert(data.error || "Sync failed.");
+        }
+      } catch (err) {
+        console.error("Sync error:", err);
+        showAlert("Unable to synchronize right now. Please try again later.");
+      } finally {
+        syncOrdersBtn.disabled = false;
+        syncOrdersBtn.innerHTML = originalText;
+      }
+    });
+  }
+
+  // Auto-open modal if requested via URL query parameter
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("auth") === "signin" || urlParams.get("auth") === "login") {
+      openAuthModal();
+    } else if (urlParams.get("auth") === "register") {
+      openAuthModal();
+      switchTab("registerView");
+    }
+  } catch (e) {}
+}
+

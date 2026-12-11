@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Engagement Tracker | Bezawada Ruchulu Originals</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="Assets/Brand_logo.png">
+  <style>
+    body {
+      background-color: #f6f8f6;
+      color: var(--color-on-surface);
+      min-height: 100vh;
+    }
+
+    .studio-header {
+      background: #0b2e17;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-brand img {
+      height: 40px;
+      width: auto;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .studio-brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: #fff;
+    }
+
+    .studio-brand span {
+      font-size: 12px;
+      color: #a9d5b8;
+    }
+
+    .studio-wrap {
+      max-width: 1180px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .studio-card {
+      background: #fff;
+      border: 1px solid #e1e8e1;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(11, 46, 23, 0.04);
+    }
+
+    .studio-card h2 {
+      font-size: 17px;
+      color: #0b2e17;
+      margin: 0 0 14px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .f-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f4d43;
+      margin-bottom: 5px;
+    }
+
+    .f-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #ced6cf;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .btn-studio {
+      background: #0b2e17;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-studio:hover {
+      background: #144726;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #0b2e17;
+      border: 1px solid #b9c7bb;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #fff5f5;
+      color: #b42318;
+      border: 1px solid #f2c0bd;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #ebf0eb;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      color: #46544a;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-yes {
+      background: #e6f6ec;
+      color: #146c37;
+    }
+
+    .badge-no {
+      background: #fdecec;
+      color: #b42318;
+    }
+
+    .badge-unknown {
+      background: #f1f3f1;
+      color: #556059;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .note-banner {
+      background: #fff9e6;
+      border: 1px solid #f0d58b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #4e3b05;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <a href="index.html"><img src="Assets/Brand_logo.png" alt="BRO Logo"></a>
+      <div>
+        <h1>Instagram Client Engagement Tracker</h1>
+        <span>Bezawada Ruchulu Originals · Phone ↔ Instagram Mapping</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <a href="admin-catalog.html" class="btn-outline" style="text-decoration: none;">Catalog Studio</a>
+      <a href="index.html" class="btn-outline" style="text-decoration: none;">Storefront</a>
+      <div id="appNavMenuMount"></div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <div id="authGuardBanner" class="studio-card" style="display: none;">
+      <h2>Admin Sign-In Required</h2>
+      <p style="font-size: 14px; margin-bottom: 12px;">
+        Please sign in on the <a href="index.html">Storefront</a> with an admin account to manage Phone ↔ Instagram
+        mappings and inspect customer activity.
+      </p>
+    </div>
+
+    <div id="studioContent" style="display: none; gap: 20px;">
+      <div class="note-banner">
+        <strong>Meta Integration Reminder:</strong> Comments and Direct Messages are tracked in real time once your Meta
+        App is Live. Follow status is checked automatically whenever a client sends a DM; post likes are not exposed by
+        Meta's official platform.
+      </div>
+
+      <section class="studio-card">
+        <h2>Map Client Phone ↔ Instagram Handle</h2>
+        <form id="mapClientForm" class="map-grid">
+          <div class="f-group">
+            <label for="clientPhone">Client Phone Number *</label>
+            <input id="clientPhone" class="f-input" type="tel" placeholder="+91 9876543210" required>
+          </div>
+          <div class="f-group">
+            <label for="clientIgUsername">Instagram @username *</label>
+            <input id="clientIgUsername" class="f-input" type="text" placeholder="@client_handle" required>
+          </div>
+          <div class="f-group">
+            <label for="clientName">Client Name</label>
+            <input id="clientName" class="f-input" type="text" placeholder="Optional full name">
+          </div>
+          <div class="f-group">
+            <label for="clientNotes">Notes</label>
+            <input id="clientNotes" class="f-input" type="text" placeholder="VIP / Regular / Loyalty">
+          </div>
+          <div>
+            <button type="submit" class="btn-studio" style="width: 100%;">Save Mapping</button>
+          </div>
+        </form>
+        <div id="formStatus" class="status-msg"></div>
+      </section>
+
+      <section class="studio-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2 style="margin: 0;">Mapped Clients (<span id="clientsCount">0</span>)</h2>
+          <button type="button" id="refreshBtn" class="btn-outline">Refresh Data</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Phone</th>
+                <th>Instagram</th>
+                <th>Follows Page?</th>
+                <th>Comments</th>
+                <th>DMs</th>
+                <th>Last Activity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody">
+              <tr><td colspan="8">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="studio-card">
+        <h2>Recent Instagram Events (<span id="eventsCount">0</span>)</h2>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Instagram User</th>
+                <th>Matched Phone</th>
+                <th>Follows?</th>
+                <th>Content</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr><td colspan="6">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="nav-menu.js"></script>
+  <script>
+    (function () {
+      const TOKEN_KEY = "bro-auth-token";
+      const guardBanner = document.getElementById("authGuardBanner");
+      const studioContent = document.getElementById("studioContent");
+      const formStatus = document.getElementById("formStatus");
+
+      function getToken() {
+        return localStorage.getItem(TOKEN_KEY) || "";
+      }
+
+      function esc(val) {
+        return String(val || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function followBadge(val) {
+        if (val === true) return '<span class="badge badge-yes">Following</span>';
+        if (val === false) return '<span class="badge badge-no">Not Following</span>';
+        return '<span class="badge badge-unknown">Needs DM Check</span>';
+      }
+
+      async function loadDashboard() {
+        const token = getToken();
+        if (!token) {
+          guardBanner.style.display = "block";
+          studioContent.style.display = "none";
+          return;
+        }
+
+        const resp = await fetch("/api/instagram/clients", {
+          headers: { Authorization: "Bearer " + token }
+        });
+
+        if (resp.status === 401 || resp.status === 403) {
+          guardBanner.style.display = "block";
+          studioContent.style.display = "none";
+          return;
+        }
+
+        const data = await resp.json();
+        if (!data.success) {
+          formStatus.textContent = data.error || "Failed to load data.";
+          formStatus.style.color = "#b42318";
+          return;
+        }
+
+        guardBanner.style.display = "none";
+        studioContent.style.display = "grid";
+
+        const clients = data.clients || [];
+        const events = data.events || [];
+        document.getElementById("clientsCount").textContent = clients.length;
+        document.getElementById("eventsCount").textContent = events.length;
+
+        const cBody = document.getElementById("clientsTableBody");
+        if (!clients.length) {
+          cBody.innerHTML = '<tr><td colspan="8" style="color:#666;">No client mappings yet. Add one above.</td></tr>';
+        } else {
+          cBody.innerHTML = clients.map(c => `
+            <tr>
+              <td><strong>${esc(c.name || "—")}</strong>${c.notes ? `<div style="font-size:11px;color:#666;">${esc(c.notes)}</div>` : ""}</td>
+              <td>${esc(c.phone_display || c.phone)}</td>
+              <td>@${esc(c.ig_username)}</td>
+              <td>${followBadge(c.is_following)}</td>
+              <td>${Number(c.comment_count) || 0}</td>
+              <td>${Number(c.dm_count) || 0}</td>
+              <td>${c.last_event_at ? esc(new Date(c.last_event_at).toLocaleString()) : "—"}</td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${c.igsid ? `<button type="button" class="btn-outline" data-refresh-igsid="${esc(c.igsid)}">Check Follow</button>` : ""}
+                <button type="button" class="btn-danger" data-delete-id="${esc(c.record_id)}">Remove</button>
+              </td>
+            </tr>
+          `).join("");
+        }
+
+        const eBody = document.getElementById("eventsTableBody");
+        if (!events.length) {
+          eBody.innerHTML = '<tr><td colspan="6" style="color:#666;">No Instagram webhook events received yet.</td></tr>';
+        } else {
+          eBody.innerHTML = events.map(ev => `
+            <tr>
+              <td>${ev.timestamp ? esc(new Date(ev.timestamp).toLocaleString()) : "—"}</td>
+              <td><strong>${esc(ev.event_type)}</strong></td>
+              <td>${ev.ig_username ? "@" + esc(ev.ig_username) : esc(ev.igsid || "—")}</td>
+              <td>${ev.matched_phone ? esc(ev.matched_phone) : '<span style="color:#888;">Unmapped</span>'}</td>
+              <td>${followBadge(ev.is_following)}</td>
+              <td>${esc(ev.text)}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      document.getElementById("mapClientForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        formStatus.textContent = "Saving mapping...";
+        formStatus.style.color = "#0b2e17";
+
+        const resp = await fetch("/api/instagram/clients", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + getToken()
+          },
+          body: JSON.stringify({
+            phone: document.getElementById("clientPhone").value,
+            ig_username: document.getElementById("clientIgUsername").value,
+            name: document.getElementById("clientName").value,
+            notes: document.getElementById("clientNotes").value
+          })
+        });
+
+        const data = await resp.json();
+        if (!data.success) {
+          formStatus.textContent = data.error || "Could not save mapping.";
+          formStatus.style.color = "#b42318";
+          return;
+        }
+
+        formStatus.textContent = "Mapping saved!";
+        formStatus.style.color = "#146c37";
+        e.target.reset();
+        loadDashboard();
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+      document.getElementById("clientsTableBody").addEventListener("click", async function (e) {
+        const delId = e.target.getAttribute("data-delete-id");
+        const igsid = e.target.getAttribute("data-refresh-igsid");
+
+        if (delId) {
+          await fetch("/api/instagram/clients?record_id=" + encodeURIComponent(delId), {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + getToken() }
+          });
+          loadDashboard();
+        } else if (igsid) {
+          const resp = await fetch("/api/instagram/clients", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + getToken()
+            },
+            body: JSON.stringify({ action: "refresh_follow", igsid })
+          });
+          const data = await resp.json();
+          if (!data.success) {
+            formStatus.textContent = data.error || "Follow check failed.";
+            formStatus.style.color = "#b42318";
+          }
+          loadDashboard();
+        }
+      });
+
+      loadDashboard();
+    })();
+  </script>
+</body>
+
+</html>
