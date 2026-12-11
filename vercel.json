@@ -1,47 +1,9 @@
 {
-  "version": 2,
-  "builds": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
     {
-      "src": "api/**/*.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "*.html",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "styles.css",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "script.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "nav-menu.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "live-catalog.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "admin-catalog.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "Assets/**/*",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
+      "source": "/api/:match*",
+      "destination": "/api/index?__route=:match*"
     }
   ]
 }

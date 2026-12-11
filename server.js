@@ -3,41 +3,26 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const http = require("http");
 const fs = require("fs");
 const url = require("url");
+const { routes, attachResponseHelpers } = require("./lib/apiRouter");
 
 const PORT = process.env.PORT || 3000;
-
-// API routes mapping
-const routes = {
-  "/api/auth/register": require("./api/auth/register"),
-  "/api/auth/login": require("./api/auth/login"),
-  "/api/auth/google": require("./api/auth/google"),
-  "/api/auth/me": require("./api/auth/me"),
-  "/api/data": require("./api/data/index"),
-  "/api/tenant": require("./api/tenant/index"),
-  "/api/catalog/categories": require("./api/catalog/categories"),
-  "/api/catalog/products": require("./api/catalog/products"),
-  "/api/catalog/media": require("./api/catalog/media"),
-  "/api/catalog/bulk": require("./api/catalog/bulk"),
-  "/api/navigation/menu": require("./api/navigation/menu"),
-  "/api/utilities": require("./api/utilities/index"),
-  "/api/instagram/webhook": require("./api/instagram/webhook"),
-  "/api/instagram/clients": require("./api/instagram/clients")
-};
 
 const MIME_TYPES = {
   ".html": "text/html",
   ".css": "text/css",
   ".js": "text/javascript",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".svg": "image/svg+xml"
 };
 
 const server = http.createServer((req, res) => {
   const parsedUrl = url.parse(req.url, true);
-  const pathname = parsedUrl.pathname;
+  const pathname = parsedUrl.pathname.replace(/\/+$/, "") || "/";
 
   // Add query to req
   req.query = parsedUrl.query;
@@ -50,7 +35,7 @@ const server = http.createServer((req, res) => {
       bodyData += chunk;
     });
 
-    req.on("end", () => {
+    req.on("end", async () => {
       req.rawBody = bodyData;
       if (bodyData) {
         try {
@@ -62,18 +47,10 @@ const server = http.createServer((req, res) => {
         req.body = {};
       }
 
-      // Add express-like res.status().json() helpers
-      res.status = function(code) {
-        this.statusCode = code;
-        return this;
-      };
-      res.json = function(data) {
-        this.setHeader("Content-Type", "application/json");
-        this.end(JSON.stringify(data));
-      };
+      attachResponseHelpers(res);
 
       try {
-        apiHandler(req, res);
+        await apiHandler(req, res);
       } catch (err) {
         console.error("Handler error:", err);
         res.status(500).json({ success: false, error: err.message });
