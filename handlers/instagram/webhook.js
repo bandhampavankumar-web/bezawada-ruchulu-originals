@@ -95,7 +95,7 @@ module.exports = async function handler(req, res) {
             if (msgEvent.message && msgEvent.message.is_echo) continue;
 
             const igsid = String(msgEvent.sender.id);
-            const profile = await fetchInstagramUserProfile(igsid);
+            const profile = await fetchInstagramUserProfile(igsid, tenantId);
 
             const logged = await recordEngagementEvent(tenantId, {
               event_type: "message",

@@ -232,6 +232,17 @@
       </div>
 
       <section class="studio-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="margin-bottom:4px;">Business Instagram Connection (Admin Only)</h2>
+            <p id="oauthStatusText" style="font-size:13px;color:#46544a;margin:0;">Checking Meta connection status...</p>
+          </div>
+          <button type="button" id="connectInstagramBtn" class="btn-studio">Connect BRO Instagram Account</button>
+        </div>
+        <div id="oauthAccountsList" style="margin-top:10px;font-size:13px;color:#0b2e17;"></div>
+      </section>
+
+      <section class="studio-card">
         <h2>Map Client Phone ↔ Instagram Handle</h2>
         <form id="mapClientForm" class="map-grid">
           <div class="f-group">
@@ -465,7 +476,106 @@
         }
       });
 
-      loadDashboard();
+      let oauthAppId = "1697039875477999";
+      let oauthConfigId = "1930207441684478";
+
+      async function handleOAuthCallbackIfPresent() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const state = params.get("state");
+        const oauthError = params.get("error_description") || params.get("error");
+
+        if (oauthError) {
+          document.getElementById("oauthStatusText").textContent = "Meta connection cancelled/failed: " + oauthError;
+          document.getElementById("oauthStatusText").style.color = "#b42318";
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return;
+        }
+
+        if (!code) return;
+
+        const expectedState = sessionStorage.getItem("bro_ig_oauth_state");
+        if (expectedState && state !== expectedState) {
+          document.getElementById("oauthStatusText").textContent = "OAuth state mismatch. Please click Connect again.";
+          document.getElementById("oauthStatusText").style.color = "#b42318";
+          return;
+        }
+
+        const token = getToken();
+        if (!token) return;
+
+        document.getElementById("oauthStatusText").textContent = "Completing Instagram connection...";
+        const redirectUri = window.location.origin + "/admin-instagram.html";
+        const resp = await fetch("/api/instagram/oauth", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify({ code, redirect_uri: redirectUri })
+        });
+        const data = await resp.json();
+        sessionStorage.removeItem("bro_ig_oauth_state");
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        if (!data.success) {
+          document.getElementById("oauthStatusText").textContent = data.error || "Token exchange failed.";
+          document.getElementById("oauthStatusText").style.color = "#b42318";
+          return;
+        }
+
+        await loadOAuthStatus();
+      }
+
+      async function loadOAuthStatus() {
+        const token = getToken();
+        if (!token) return;
+        const resp = await fetch("/api/instagram/oauth", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.app_id) oauthAppId = data.app_id;
+        if (data.config_id) oauthConfigId = data.config_id;
+
+        const statusEl = document.getElementById("oauthStatusText");
+        const listEl = document.getElementById("oauthAccountsList");
+        if (data.connected) {
+          statusEl.innerHTML = '<span class="badge badge-yes">Connected</span> Business Instagram token active (' + esc(data.token_source) + ').';
+          statusEl.style.color = "#146c37";
+          if (Array.isArray(data.accounts) && data.accounts.length) {
+            listEl.innerHTML = "Linked assets: " + data.accounts.map(a =>
+              "<strong>" + esc(a.page_name) + "</strong>" + (a.ig_username ? " (@" + esc(a.ig_username) + ")" : "")
+            ).join(", ");
+          }
+        } else {
+          statusEl.textContent = "Not connected yet. Click Connect BRO Instagram Account once to authorize your primary BRO page.";
+          statusEl.style.color = "#46544a";
+          listEl.innerHTML = "";
+        }
+      }
+
+      document.getElementById("connectInstagramBtn").addEventListener("click", function () {
+        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        sessionStorage.setItem("bro_ig_oauth_state", state);
+        const redirectUri = window.location.origin + "/admin-instagram.html";
+        const oauthUrl =
+          "https://www.facebook.com/dialog/oauth" +
+          "?client_id=" + encodeURIComponent(oauthAppId) +
+          "&config_id=" + encodeURIComponent(oauthConfigId) +
+          "&display=popup" +
+          "&override_default_response_type=true" +
+          "&redirect_uri=" + encodeURIComponent(redirectUri) +
+          "&response_type=code" +
+          "&state=" + encodeURIComponent(state) +
+          "&prompt=login";
+        window.location.href = oauthUrl;
+      });
+
+      handleOAuthCallbackIfPresent().then(() => {
+        loadOAuthStatus();
+        loadDashboard();
+      });
     })();
   </script>
 </body>

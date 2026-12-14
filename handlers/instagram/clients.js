@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
       const body = req.body || {};
 
       if (body.action === "refresh_follow" && body.igsid) {
-        const profile = await fetchInstagramUserProfile(body.igsid);
+        const profile = await fetchInstagramUserProfile(body.igsid, tenantId);
         if (!profile) {
           return res.status(400).json({
             success: false,
