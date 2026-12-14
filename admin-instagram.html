@@ -217,14 +217,17 @@
 
   <main class="studio-wrap">
     <div id="authGuardBanner" class="studio-card" style="display: none;">
-      <h2>Admin Sign-In Required</h2>
-      <p style="font-size: 14px; margin-bottom: 12px;">
-        Please sign in on the <a href="index.html">Storefront</a> with an admin account to manage Phone ↔ Instagram
-        mappings and inspect customer activity.
+      <h2 id="authGuardTitle">Admin Sign-In Required</h2>
+      <p id="authGuardDesc" style="font-size: 14px; margin-bottom: 14px;">
+        Please sign in with an admin account to manage Phone ↔ Instagram mappings and inspect customer activity.
       </p>
+      <a href="index.html?auth=signin" class="btn-studio" style="text-decoration: none; display: inline-block;">
+        Sign In on Storefront
+      </a>
     </div>
 
     <div id="studioContent" style="display: none; gap: 20px;">
+      <div id="pageErrorBanner" class="studio-card" style="display: none; border-color: #f2c0bd; background: #fff5f5; color: #b42318; font-size: 13px; font-weight: 600;"></div>
       <div class="note-banner">
         <strong>Meta Integration Reminder:</strong> Comments and Direct Messages are tracked in real time once your Meta
         App is Live. Follow status is checked automatically whenever a client sends a DM; post likes are not exposed by
@@ -321,12 +324,35 @@
   <script>
     (function () {
       const TOKEN_KEY = "bro-auth-token";
+      const TENANT_ID = "tenant_bro";
       const guardBanner = document.getElementById("authGuardBanner");
+      const guardTitle = document.getElementById("authGuardTitle");
+      const guardDesc = document.getElementById("authGuardDesc");
       const studioContent = document.getElementById("studioContent");
+      const pageErrorBanner = document.getElementById("pageErrorBanner");
       const formStatus = document.getElementById("formStatus");
 
       function getToken() {
         return localStorage.getItem(TOKEN_KEY) || "";
+      }
+
+      function showPageError(msg) {
+        if (!msg) {
+          pageErrorBanner.style.display = "none";
+          pageErrorBanner.textContent = "";
+          return;
+        }
+        pageErrorBanner.textContent = msg;
+        pageErrorBanner.style.display = "block";
+      }
+
+      async function safeJson(resp) {
+        const text = await resp.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          throw new Error("Server returned non-JSON (" + resp.status + "): " + text.slice(0, 140));
+        }
       }
 
       function esc(val) {
@@ -343,33 +369,68 @@
         return '<span class="badge badge-unknown">Needs DM Check</span>';
       }
 
-      async function loadDashboard() {
+      async function verifyAdminAccess() {
         const token = getToken();
         if (!token) {
+          guardTitle.textContent = "Admin Sign-In Required";
+          guardDesc.textContent = "No active sign-in session found on this domain. Sign in with your admin account first.";
           guardBanner.style.display = "block";
           studioContent.style.display = "none";
-          return;
+          return false;
         }
 
-        const resp = await fetch("/api/instagram/clients", {
-          headers: { Authorization: "Bearer " + token }
-        });
+        try {
+          const resp = await fetch("/api/auth/me", {
+            headers: {
+              Authorization: "Bearer " + token,
+              "x-tenant-id": TENANT_ID
+            }
+          });
+          const data = await safeJson(resp);
+          if (!resp.ok || !data.success || !data.user) {
+            guardTitle.textContent = "Session Expired";
+            guardDesc.textContent = (data && data.error) || "Please sign in again with your admin account.";
+            guardBanner.style.display = "block";
+            studioContent.style.display = "none";
+            return false;
+          }
 
-        if (resp.status === 401 || resp.status === 403) {
+          const role = data.user.role || "customer";
+          if (role !== "tenant_admin" && role !== "admin") {
+            guardTitle.textContent = "Admin Access Required";
+            guardDesc.textContent = "You are signed in as " + (data.user.name || "Customer") + " (" + role + "). Admin privileges are required.";
+            guardBanner.style.display = "block";
+            studioContent.style.display = "none";
+            return false;
+          }
+
+          guardBanner.style.display = "none";
+          studioContent.style.display = "grid";
+          return true;
+        } catch (err) {
+          guardTitle.textContent = "Connection Error";
+          guardDesc.textContent = err.message;
           guardBanner.style.display = "block";
           studioContent.style.display = "none";
-          return;
+          return false;
         }
+      }
 
-        const data = await resp.json();
-        if (!data.success) {
-          formStatus.textContent = data.error || "Failed to load data.";
-          formStatus.style.color = "#b42318";
-          return;
-        }
+      async function loadDashboard() {
+        showPageError("");
+        try {
+          const resp = await fetch("/api/instagram/clients", {
+            headers: {
+              Authorization: "Bearer " + getToken(),
+              "x-tenant-id": TENANT_ID
+            }
+          });
+          const data = await safeJson(resp);
 
-        guardBanner.style.display = "none";
-        studioContent.style.display = "grid";
+          if (!resp.ok || !data.success) {
+            showPageError(data.error || "Failed to load Instagram tracker data (" + resp.status + ").");
+            return;
+          }
 
         const clients = data.clients || [];
         const events = data.events || [];
@@ -411,6 +472,9 @@
               <td>${esc(ev.text)}</td>
             </tr>
           `).join("");
+        }
+        } catch (err) {
+          showPageError("Error loading dashboard: " + err.message);
         }
       }
 
@@ -572,10 +636,12 @@
         window.location.href = oauthUrl;
       });
 
-      handleOAuthCallbackIfPresent().then(() => {
-        loadOAuthStatus();
-        loadDashboard();
-      });
+      (async function boot() {
+        const ok = await verifyAdminAccess();
+        if (!ok) return;
+        await handleOAuthCallbackIfPresent();
+        await Promise.all([loadOAuthStatus(), loadDashboard()]);
+      })();
     })();
   </script>
 </body>
