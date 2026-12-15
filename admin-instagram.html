@@ -245,7 +245,8 @@
         <div id="oauthAccountsList" style="margin-top:10px;font-size:13px;color:#0b2e17;"></div>
       </section>
 
-      <section class="studio-card">
+      <!-- Temporarily hidden during Meta App Review; remove style="display: none;" to re-enable -->
+      <section class="studio-card" id="mapClientSection" style="display: none;">
         <h2>Map Client Phone ↔ Instagram Handle</h2>
         <form id="mapClientForm" class="map-grid">
           <div class="f-group">
@@ -271,10 +272,10 @@
         <div id="formStatus" class="status-msg"></div>
       </section>
 
-      <section class="studio-card">
+      <!-- Temporarily hidden during Meta App Review; remove style="display: none;" to re-enable -->
+      <section class="studio-card" id="mappedClientsSection" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <h2 style="margin: 0;">Mapped Clients (<span id="clientsCount">0</span>)</h2>
-          <button type="button" id="refreshBtn" class="btn-outline">Refresh Data</button>
         </div>
         <div style="overflow-x: auto;">
           <table class="data-table">
@@ -298,7 +299,10 @@
       </section>
 
       <section class="studio-card">
-        <h2>Recent Instagram Events (<span id="eventsCount">0</span>)</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h2 style="margin: 0;">Recent Instagram Events (<span id="eventsCount">0</span>)</h2>
+          <button type="button" id="refreshBtn" class="btn-outline">Refresh Data</button>
+        </div>
         <div style="overflow-x: auto;">
           <table class="data-table">
             <thead>
@@ -306,13 +310,13 @@
                 <th>Time</th>
                 <th>Type</th>
                 <th>Instagram User</th>
-                <th>Matched Phone</th>
+                <th style="display: none;">Matched Phone</th>
                 <th>Follows?</th>
                 <th>Content</th>
               </tr>
             </thead>
             <tbody id="eventsTableBody">
-              <tr><td colspan="6">Loading...</td></tr>
+              <tr><td colspan="5">Loading...</td></tr>
             </tbody>
           </table>
         </div>
@@ -460,14 +464,14 @@
 
         const eBody = document.getElementById("eventsTableBody");
         if (!events.length) {
-          eBody.innerHTML = '<tr><td colspan="6" style="color:#666;">No Instagram webhook events received yet.</td></tr>';
+          eBody.innerHTML = '<tr><td colspan="5" style="color:#666;">No Instagram webhook events received yet.</td></tr>';
         } else {
           eBody.innerHTML = events.map(ev => `
             <tr>
               <td>${ev.timestamp ? esc(new Date(ev.timestamp).toLocaleString()) : "—"}</td>
               <td><strong>${esc(ev.event_type)}</strong></td>
               <td>${ev.ig_username ? "@" + esc(ev.ig_username) : esc(ev.igsid || "—")}</td>
-              <td>${ev.matched_phone ? esc(ev.matched_phone) : '<span style="color:#888;">Unmapped</span>'}</td>
+              <td style="display: none;">${ev.matched_phone ? esc(ev.matched_phone) : '<span style="color:#888;">Unmapped</span>'}</td>
               <td>${followBadge(ev.is_following)}</td>
               <td>${esc(ev.text)}</td>
             </tr>
