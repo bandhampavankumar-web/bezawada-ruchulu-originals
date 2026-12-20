@@ -175,6 +175,7 @@
   function makeEmptyMonths() {
     return Array.from({ length: 12 }, () => ({
       layout: 1,
+      canvasStyle: "style1", // "style1" (default) | "style2" | "style3" | "style4"
       photos: [null, null, null, null],
       caption: ""
     }));
@@ -214,7 +215,7 @@
   const imageCache = new Map();
   let broLogoImg = null;
   let pendingExportAction = null;
-  let lastPhotoBox = null; // For pointer drag on canvas
+  let lastSlotRects = []; // For pointer drag & tilted-card hit-testing on canvas
 
   function hasStartedWork() {
     const hasPhoto = state.months.some(m => m.photos.some(Boolean));
@@ -291,6 +292,7 @@
       if (Array.isArray(record.months) && record.months.length === 12) {
         state.months = record.months.map(m => ({
           layout: m.layout === 4 ? 4 : 1,
+          canvasStyle: m.canvasStyle || "style1",
           photos: Array.from({ length: 4 }, (_, i) => normalizeSlot(m.photos && m.photos[i])),
           caption: m.caption || ""
         }));
@@ -414,20 +416,15 @@
     roundRectPath(ctx, x, y, w, h, rad);
   }
 
-  function drawCoverImage(ctx, img, slotObj, x, y, w, h, frameStyle, accentColor) {
-    ctx.save();
-    applyFrameClip(ctx, x, y, w, h, frameStyle);
-    ctx.clip();
-
+  function drawFittedPhotoContent(ctx, img, slotObj, x, y, w, h, placeholderLabel) {
     if (!img) {
-      ctx.fillStyle = "rgba(125,135,128,0.14)";
+      ctx.fillStyle = "rgba(125,135,128,0.16)";
       ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "rgba(80,90,82,0.55)";
-      ctx.font = "600 22px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(70,82,74,0.68)";
+      ctx.font = w < 280 ? "600 17px system-ui, sans-serif" : "600 22px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Upload Photo", x + w / 2, y + h / 2);
-      ctx.restore();
+      ctx.fillText(placeholderLabel || "Upload Photo", x + w / 2, y + h / 2);
       return;
     }
 
@@ -455,6 +452,13 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function drawCoverImage(ctx, img, slotObj, x, y, w, h, frameStyle, accentColor, placeholderLabel) {
+    ctx.save();
+    applyFrameClip(ctx, x, y, w, h, frameStyle);
+    ctx.clip();
+    drawFittedPhotoContent(ctx, img, slotObj, x, y, w, h, placeholderLabel);
     ctx.restore();
 
     if (frameStyle === "arch" || frameStyle === "editorial") {
@@ -465,6 +469,36 @@
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  function drawTiltedCard(ctx, img, slotObj, x, y, w, h, angleDeg, placeholderLabel) {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const pad = Math.max(7, Math.round(Math.min(w, h) * 0.055));
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((angleDeg * Math.PI) / 180);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.34)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, -w / 2, -h / 2, w, h, 4);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, -w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2, 2);
+    ctx.clip();
+    ctx.fillStyle = "#f2f4f2";
+    ctx.fillRect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2);
+    drawFittedPhotoContent(ctx, img, slotObj, -w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2, placeholderLabel);
+    ctx.restore();
+
+    ctx.restore();
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -568,7 +602,8 @@
     // Photo Box (tighter top spacing—no huge empty gap!)
     const photoY = isWallpaper ? (132 + topClockOffset) : 144;
     const photoH = isWallpaper ? (state.extraClockSpace ? 610 : 715) : 610;
-    lastPhotoBox = { x: padX, y: photoY, w: contentW, h: photoH, count: slotCount };
+    const cStyle = mData.canvasStyle || "style1";
+    const slotRects = [];
 
     if (state.frameStyle === "polaroid") {
       ctx.save();
@@ -580,15 +615,82 @@
     }
 
     if (slotCount === 1) {
-      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, contentW, photoH, state.frameStyle, tpl.accent);
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, contentW, photoH, state.frameStyle, tpl.accent, "Upload Photo");
+      slotRects.push({ slotIndex: 0, x: padX, y: photoY, w: contentW, h: photoH, angle: 0 });
+    } else if (cStyle === "style2") {
+      // Style 2: Main Hero + 3 Floating Tilted Side Cards
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, contentW, photoH, state.frameStyle, tpl.accent, "Hero Photo 1");
+      slotRects.push({ slotIndex: 0, x: padX, y: photoY, w: contentW, h: photoH, angle: 0 });
+
+      const cardW = Math.round(contentW * 0.255);
+      const gapY = 18;
+      const cardH = Math.round(Math.min(cardW * 1.06, (photoH - 64 - gapY * 2) / 3));
+      const totalStackH = cardH * 3 + gapY * 2;
+      const startY = photoY + Math.round((photoH - totalStackH) / 2);
+      const baseX = padX + contentW - cardW - 22;
+      const xShifts = [4, -18, 2];
+      const angles = [4, -3.5, 2.5];
+
+      [1, 2, 3].forEach((slotIdx, k) => {
+        const cx = baseX + xShifts[k];
+        const cy = startY + k * (cardH + gapY);
+        drawTiltedCard(ctx, imgs[slotIdx], normalizedSlots[slotIdx], cx, cy, cardW, cardH, angles[k], `Photo ${slotIdx + 1}`);
+        slotRects.push({ slotIndex: slotIdx, x: cx, y: cy, w: cardW, h: cardH, angle: angles[k] });
+      });
+    } else if (cStyle === "style3") {
+      // Style 3: Portrait Hero + 3 Staggered Bottom Strip Snapshots
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, contentW, photoH, state.frameStyle, tpl.accent, "Hero Photo 1");
+      slotRects.push({ slotIndex: 0, x: padX, y: photoY, w: contentW, h: photoH, angle: 0 });
+
+      const cardW = Math.round(contentW * 0.27);
+      const cardH = Math.round(Math.min(cardW * 1.04, photoH * 0.34));
+      const sidePad = 26;
+      const stripGap = Math.round((contentW - sidePad * 2 - cardW * 3) / 2);
+      const baseY = photoY + photoH - cardH - 18;
+      const yOffsets = [6, -16, 4];
+      const angles = [-2.5, 1.2, -2];
+
+      [1, 2, 3].forEach((slotIdx, k) => {
+        const cx = padX + sidePad + k * (cardW + stripGap);
+        const cy = baseY + yOffsets[k];
+        drawTiltedCard(ctx, imgs[slotIdx], normalizedSlots[slotIdx], cx, cy, cardW, cardH, angles[k], `Photo ${slotIdx + 1}`);
+        slotRects.push({ slotIndex: slotIdx, x: cx, y: cy, w: cardW, h: cardH, angle: angles[k] });
+      });
+    } else if (cStyle === "style4") {
+      // Style 4: Asymmetric Feature Split (Hero Left + 3 Stacked Right)
+      const gap = 14;
+      const heroW = Math.round(contentW * 0.64);
+      const sideW = contentW - heroW - gap;
+      const sideH = (photoH - gap * 2) / 3;
+
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, heroW, photoH, state.frameStyle, tpl.accent, "Hero Photo 1");
+      slotRects.push({ slotIndex: 0, x: padX, y: photoY, w: heroW, h: photoH, angle: 0 });
+
+      [1, 2, 3].forEach((slotIdx, k) => {
+        const sx = padX + heroW + gap;
+        const sy = photoY + k * (sideH + gap);
+        drawCoverImage(ctx, imgs[slotIdx], normalizedSlots[slotIdx], sx, sy, sideW, sideH, state.frameStyle, tpl.accent, `Photo ${slotIdx + 1}`);
+        slotRects.push({ slotIndex: slotIdx, x: sx, y: sy, w: sideW, h: sideH, angle: 0 });
+      });
     } else {
+      // Style 1 (Default): Classic 2x2 Grid
       const gap = 14;
       const cellW = (contentW - gap) / 2;
       const cellH = (photoH - gap) / 2;
-      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, cellW, cellH, state.frameStyle, tpl.accent);
-      drawCoverImage(ctx, imgs[1], normalizedSlots[1], padX + cellW + gap, photoY, cellW, cellH, state.frameStyle, tpl.accent);
-      drawCoverImage(ctx, imgs[2], normalizedSlots[2], padX, photoY + cellH + gap, cellW, cellH, state.frameStyle, tpl.accent);
-      drawCoverImage(ctx, imgs[3], normalizedSlots[3], padX + cellW + gap, photoY + cellH + gap, cellW, cellH, state.frameStyle, tpl.accent);
+      const coords = [
+        [padX, photoY],
+        [padX + cellW + gap, photoY],
+        [padX, photoY + cellH + gap],
+        [padX + cellW + gap, photoY + cellH + gap]
+      ];
+      coords.forEach(([cx, cy], idx) => {
+        drawCoverImage(ctx, imgs[idx], normalizedSlots[idx], cx, cy, cellW, cellH, state.frameStyle, tpl.accent, `Photo ${idx + 1}`);
+        slotRects.push({ slotIndex: idx, x: cx, y: cy, w: cellW, h: cellH, angle: 0 });
+      });
+    }
+
+    if (canvas && canvas.id === "previewCanvas") {
+      lastSlotRects = slotRects;
     }
 
     // Calendar Card
@@ -792,6 +894,14 @@
     });
   }
 
+  function renderCanvasStyleButtons() {
+    const m = state.months[state.activeMonth];
+    const activeStyle = m.layout === 4 ? (m.canvasStyle || "style1") : "style1";
+    document.querySelectorAll("#canvasStyleGrid .canvas-style-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-cstyle") === activeStyle);
+    });
+  }
+
   function renderMonthPills() {
     const wrap = document.getElementById("monthPills");
     wrap.innerHTML = SHORT_MONTHS.map((m, idx) => {
@@ -830,10 +940,20 @@
   function renderPhotoSlots() {
     const m = state.months[state.activeMonth];
     const count = m.layout === 4 ? 4 : 1;
+    const cStyle = m.canvasStyle || "style1";
     if (state.activeSlot >= count) state.activeSlot = 0;
     document.getElementById("layout1Btn").classList.toggle("active", count === 1);
     document.getElementById("layout4Btn").classList.toggle("active", count === 4);
     document.getElementById("monthCaptionInput").value = m.caption || "";
+    renderCanvasStyleButtons();
+
+    const getSlotLabel = (idx) => {
+      if (count === 1) return "Photo";
+      if (cStyle === "style2") return idx === 0 ? "Hero Photo 1" : `Side Card ${idx + 1}`;
+      if (cStyle === "style3") return idx === 0 ? "Hero Photo 1" : `Strip Card ${idx + 1}`;
+      if (cStyle === "style4") return idx === 0 ? "Hero Photo 1" : `Side Slot ${idx + 1}`;
+      return `Photo ${idx + 1}`;
+    };
 
     const container = document.getElementById("photoSlotsContainer");
     container.className = "photo-slots" + (count === 4 ? " grid-4" : "");
@@ -843,7 +963,8 @@
       const isSelected = idx === state.activeSlot && Boolean(src);
       return `
         <div class="photo-slot ${isSelected ? "selected-slot" : ""}" data-select-slot="${idx}">
-          ${src ? `<img src="${src}" alt="Slot ${idx + 1}">` : `<span style="font-size:12.5px;color:#556059;">Photo ${count === 4 ? idx + 1 : ""}</span>`}
+          ${src ? `<img src="${src}" alt="${getSlotLabel(idx)}">` : `<span style="font-size:12.5px;color:#556059;">${getSlotLabel(idx)}</span>`}
+          ${src && count === 4 ? `<span style="font-size:11px;font-weight:700;color:#4a584e;">${getSlotLabel(idx)}</span>` : ""}
           <div class="slot-actions">
             <label class="btn-soft" style="padding:5px 10px;min-height:30px;font-size:12px;display:inline-flex;align-items:center;">
               ${src ? "Change" : "Upload"}
@@ -1120,19 +1241,33 @@
       };
     }
 
+    function hitTestSlot(pt) {
+      for (let i = lastSlotRects.length - 1; i >= 0; i--) {
+        const r = lastSlotRects[i];
+        let lx = pt.x;
+        let ly = pt.y;
+        if (r.angle) {
+          const cx = r.x + r.w / 2;
+          const cy = r.y + r.h / 2;
+          const rad = (-r.angle * Math.PI) / 180;
+          const dx = pt.x - cx;
+          const dy = pt.y - cy;
+          lx = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
+          ly = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+        }
+        if (lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h) {
+          return r.slotIndex;
+        }
+      }
+      return -1;
+    }
+
     canvas.addEventListener("pointerdown", (e) => {
-      if (!lastPhotoBox) return;
+      if (!lastSlotRects.length) return;
       const pt = getCanvasPoint(e);
-      if (pt.x < lastPhotoBox.x || pt.x > lastPhotoBox.x + lastPhotoBox.w || pt.y < lastPhotoBox.y || pt.y > lastPhotoBox.y + lastPhotoBox.h) {
-        return;
-      }
-      if (lastPhotoBox.count === 4) {
-        const col = pt.x > lastPhotoBox.x + lastPhotoBox.w / 2 ? 1 : 0;
-        const row = pt.y > lastPhotoBox.y + lastPhotoBox.h / 2 ? 1 : 0;
-        state.activeSlot = row * 2 + col;
-      } else {
-        state.activeSlot = 0;
-      }
+      const hitSlot = hitTestSlot(pt);
+      if (hitSlot < 0) return;
+      state.activeSlot = hitSlot;
       const slotObj = normalizeSlot(state.months[state.activeMonth].photos[state.activeSlot]);
       if (!slotObj) return;
       dragging = true;
@@ -1253,6 +1388,7 @@
 
     document.getElementById("layout1Btn").addEventListener("click", () => {
       state.months[state.activeMonth].layout = 1;
+      state.months[state.activeMonth].canvasStyle = "style1";
       state.activeSlot = 0;
       renderPhotoSlots();
       saveDraftToIdb();
@@ -1261,6 +1397,20 @@
 
     document.getElementById("layout4Btn").addEventListener("click", () => {
       state.months[state.activeMonth].layout = 4;
+      renderPhotoSlots();
+      saveDraftToIdb();
+      renderPreview();
+    });
+
+    document.getElementById("canvasStyleGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cstyle]");
+      if (!btn) return;
+      const chosen = btn.getAttribute("data-cstyle");
+      const m = state.months[state.activeMonth];
+      m.canvasStyle = chosen;
+      if (chosen !== "style1") {
+        m.layout = 4;
+      }
       renderPhotoSlots();
       saveDraftToIdb();
       renderPreview();

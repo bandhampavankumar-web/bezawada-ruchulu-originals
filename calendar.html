@@ -190,6 +190,45 @@
       color: var(--color-primary);
     }
 
+    .canvas-style-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    @media (max-width: 520px) {
+      .canvas-style-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .canvas-style-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #d5ddd5;
+      background: #fafcfa;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #2c3b31;
+      text-align: center;
+    }
+
+    .canvas-style-btn.active {
+      border-color: var(--color-primary);
+      background: #e9f4ec;
+      color: var(--color-primary);
+    }
+
+    .canvas-style-btn small {
+      font-weight: 500;
+      font-size: 10px;
+      color: #5a665d;
+    }
+
     .month-pills {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -557,7 +596,7 @@
         <div class="template-grid" id="templateGrid"></div>
 
         <div style="margin-top: 12px;">
-          <label class="f-label">Photo Canvas Design</label>
+          <label class="f-label">Photo Frame Shape</label>
           <div class="frame-grid" id="frameStyleGrid">
             <button type="button" class="frame-btn active" data-frame="rounded">Rounded</button>
             <button type="button" class="frame-btn" data-frame="arch">Royal Arch</button>
@@ -591,6 +630,51 @@
         <div style="margin-bottom:10px;">
           <label class="f-label" for="monthCaptionInput">Optional Month Quote / Note</label>
           <input id="monthCaptionInput" class="f-input" type="text" maxlength="65" placeholder="e.g. Fresh beginnings &amp; warm memories">
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="f-label">Canvas Design (4-Photo Collage Styles)</label>
+          <div class="canvas-style-grid" id="canvasStyleGrid">
+            <button type="button" class="canvas-style-btn active" data-cstyle="style1">
+              <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="12" height="9" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="15" y="1" width="12" height="9" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="1" y="12" width="12" height="9" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="15" y="12" width="12" height="9" rx="1.5" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              <span>Style 1</span>
+              <small>Default</small>
+            </button>
+            <button type="button" class="canvas-style-btn" data-cstyle="style2">
+              <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="20" rx="2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="19" y="2.5" width="6.5" height="5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="18" y="8.5" width="6.5" height="5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="19" y="14.5" width="6.5" height="5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+              </svg>
+              <span>Style 2</span>
+              <small>Side Cards</small>
+            </button>
+            <button type="button" class="canvas-style-btn" data-cstyle="style3">
+              <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="20" rx="2" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="2.8" y="14" width="6.5" height="5.5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="10.7" y="12.8" width="6.5" height="5.5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="18.6" y="14" width="6.5" height="5.5" rx="0.8" fill="#fff" stroke="currentColor" stroke-width="1.1"/>
+              </svg>
+              <span>Style 3</span>
+              <small>Bottom Strip</small>
+            </button>
+            <button type="button" class="canvas-style-btn" data-cstyle="style4">
+              <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="16.5" height="20" rx="1.8" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="19.5" y="1" width="7.5" height="5.6" rx="1" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="19.5" y="8.2" width="7.5" height="5.6" rx="1" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="19.5" y="15.4" width="7.5" height="5.6" rx="1" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              <span>Style 4</span>
+              <small>Feature Split</small>
+            </button>
+          </div>
         </div>
         <div id="photoSlotsContainer" class="photo-slots"></div>
 
