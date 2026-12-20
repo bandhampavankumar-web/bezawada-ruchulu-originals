@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Gallery &amp; Customer Leads | Bezawada Ruchulu Originals</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="Assets/Brand_logo.png">
+  <style>
+    body { background-color: #f6f8f6; color: var(--color-on-surface); min-height: 100vh; }
+    .studio-header {
+      background: #0b2e17; color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .studio-brand { display: flex; align-items: center; gap: 12px; }
+    .studio-brand img { height: 40px; width: auto; border-radius: 6px; background: #fff; padding: 2px; }
+    .studio-brand h1 { font-size: 18px; font-weight: 700; margin: 0; color: #fff; }
+    .studio-brand span { font-size: 12px; color: #a9d5b8; }
+    .studio-wrap { max-width: 1180px; margin: 24px auto 48px; padding: 0 18px; display: grid; gap: 20px; }
+    .studio-card {
+      background: #fff; border: 1px solid #e1e8e1; border-radius: 14px; padding: 20px;
+      box-shadow: 0 4px 16px rgba(11,46,23,0.04);
+    }
+    .studio-card h2 { font-size: 17px; color: #0b2e17; margin: 0 0 14px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat-box { background: #f8faf8; border: 1px solid #dce5dd; border-radius: 10px; padding: 14px; }
+    .stat-label { font-size: 12px; color: #556059; font-weight: 600; }
+    .stat-num { font-size: 24px; font-weight: 800; color: #0b2e17; margin-top: 4px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .gal-card { border: 1px solid #dce5dd; border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .gal-card img { width: 100%; height: 260px; object-fit: contain; background: #f3f5f3; }
+    .gal-body { padding: 12px; font-size: 13px; display: grid; gap: 6px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; width: fit-content; }
+    .badge-approved { background: #e6f6ec; color: #146c37; }
+    .badge-pending_approval { background: #fff6df; color: #8a5a00; }
+    .badge-rejected { background: #fdecec; color: #b42318; }
+    .btn-studio { background: #0b2e17; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .btn-outline { background: #fff; color: #0b2e17; border: 1px solid #b9c7bb; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-danger { background: #fff5f5; color: #b42318; border: 1px solid #f2c0bd; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th, .data-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #ebf0eb; }
+    .data-table th { color: #46544a; font-size: 12px; text-transform: uppercase; }
+  </style>
+</head>
+
+<body>
+  <header class="studio-header">
+    <div class="studio-brand">
+      <a href="index.html"><img src="Assets/Brand_logo.png" alt="BRO Logo"></a>
+      <div>
+        <h1>Calendar Gallery &amp; Customer Contacts</h1>
+        <span>Bezawada Ruchulu Originals · Moderation &amp; Registered Mobile Leads</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <a href="calendar.html" class="btn-outline">Open Calendar Studio</a>
+      <a href="admin-catalog.html" class="btn-outline">Catalog Studio</a>
+      <a href="index.html" class="btn-outline">Storefront</a>
+      <div id="appNavMenuMount"></div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <div id="authGuardBanner" class="studio-card" style="display: none;">
+      <h2 id="authGuardTitle">Admin Sign-In Required</h2>
+      <p id="authGuardDesc" style="font-size: 14px; margin-bottom: 14px;">Please sign in with an admin account.</p>
+      <a href="index.html?auth=signin" class="btn-studio" style="text-decoration: none; display: inline-block;">Sign In on Storefront</a>
+    </div>
+
+    <div id="studioContent" style="display: none; gap: 20px;">
+      <div id="pageErrorBanner" class="studio-card" style="display:none;border-color:#f2c0bd;background:#fff5f5;color:#b42318;font-size:13px;font-weight:600;"></div>
+
+      <section class="stats-row">
+        <div class="stat-box"><div class="stat-label">Registered Mobile Contacts</div><div class="stat-num" id="statContacts">0</div></div>
+        <div class="stat-box"><div class="stat-label">Marketing Opt-Ins</div><div class="stat-num" id="statOptIn">0</div></div>
+        <div class="stat-box"><div class="stat-label">Gallery Pending Review</div><div class="stat-num" id="statPending">0</div></div>
+        <div class="stat-box"><div class="stat-label">Calendar Exports Logged</div><div class="stat-num" id="statExports">0</div></div>
+      </section>
+
+      <section class="studio-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;">Inspiration Gallery Submissions</h2>
+          <button type="button" id="refreshBtn" class="btn-outline">Refresh</button>
+        </div>
+        <div id="galleryGrid" class="gallery-grid">Loading...</div>
+      </section>
+
+      <section class="studio-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;">Registered Customer Contacts</h2>
+          <button type="button" id="exportCsvBtn" class="btn-studio">Export Opted-In CSV</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Source</th>
+                <th>Marketing Opt-In</th>
+              </tr>
+            </thead>
+            <tbody id="contactsTableBody">
+              <tr><td colspan="6">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="nav-menu.js"></script>
+  <script>
+    (function () {
+      const TOKEN_KEY = "bro-auth-token";
+      const TENANT_ID = "tenant_bro";
+      let loadedContacts = [];
+
+      function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+      function esc(v) {
+        return String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      async function verifyAdmin() {
+        const token = getToken();
+        const guard = document.getElementById("authGuardBanner");
+        const content = document.getElementById("studioContent");
+        if (!token) { guard.style.display = "block"; return false; }
+
+        try {
+          const res = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + token, "x-tenant-id": TENANT_ID } });
+          const data = await res.json();
+          const role = data.user && data.user.role;
+          if (!res.ok || !data.success || (role !== "admin" && role !== "tenant_admin")) {
+            document.getElementById("authGuardDesc").textContent = "Admin privileges are required to view customer contacts and gallery moderation.";
+            guard.style.display = "block";
+            return false;
+          }
+          guard.style.display = "none";
+          content.style.display = "grid";
+          return true;
+        } catch (err) {
+          document.getElementById("authGuardDesc").textContent = err.message;
+          guard.style.display = "block";
+          return false;
+        }
+      }
+
+      async function loadData() {
+        const errBox = document.getElementById("pageErrorBanner");
+        errBox.style.display = "none";
+        try {
+          const res = await fetch("/api/calendar/gallery?mode=admin", {
+            headers: { Authorization: "Bearer " + getToken(), "x-tenant-id": TENANT_ID }
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            errBox.textContent = data.error || "Failed to load data.";
+            errBox.style.display = "block";
+            return;
+          }
+
+          const gallery = data.gallery || [];
+          const contacts = data.contacts || [];
+          loadedContacts = contacts;
+
+          document.getElementById("statContacts").textContent = contacts.length;
+          document.getElementById("statOptIn").textContent = contacts.filter(c => c.marketing_opt_in).length;
+          document.getElementById("statPending").textContent = gallery.filter(g => g.status === "pending_approval").length;
+          document.getElementById("statExports").textContent = data.exportsCount || 0;
+
+          const grid = document.getElementById("galleryGrid");
+          if (!gallery.length) {
+            grid.innerHTML = '<p style="color:#666;font-size:14px;">No Inspiration Gallery submissions yet.</p>';
+          } else {
+            grid.innerHTML = gallery.map(item => `
+              <div class="gal-card">
+                <img src="${esc(item.preview_url)}" alt="${esc(item.template_name)}">
+                <div class="gal-body">
+                  <span class="badge badge-${esc(item.status)}">${esc(item.status)}</span>
+                  <strong>${esc(item.creator_name)}</strong>
+                  <span style="color:#556059;">${esc(item.template_name)} · ${esc(item.month_label)}</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                    ${item.status !== "approved" ? `<button class="btn-studio" data-mod="approved" data-id="${esc(item.record_id)}">Approve</button>` : ""}
+                    ${item.status === "approved" ? `<button class="btn-outline" data-mod="rejected" data-id="${esc(item.record_id)}">Hide</button>` : ""}
+                    <button class="btn-danger" data-del="${esc(item.record_id)}">Delete</button>
+                  </div>
+                </div>
+              </div>
+            `).join("");
+          }
+
+          const cBody = document.getElementById("contactsTableBody");
+          if (!contacts.length) {
+            cBody.innerHTML = '<tr><td colspan="6" style="color:#666;">No contacts recorded yet.</td></tr>';
+          } else {
+            cBody.innerHTML = contacts.map(c => `
+              <tr>
+                <td>${c.created_at ? esc(new Date(c.created_at).toLocaleDateString()) : "—"}</td>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${esc(c.phone_display || c.phone || "—")}</td>
+                <td>${esc(c.email)}</td>
+                <td>${esc(c.source || "storefront")}</td>
+                <td>${c.marketing_opt_in ? '<span class="badge badge-approved">Opted In</span>' : '<span class="badge badge-pending_approval">Account Only</span>'}</td>
+              </tr>
+            `).join("");
+          }
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.style.display = "block";
+        }
+      }
+
+      document.getElementById("galleryGrid").addEventListener("click", async (e) => {
+        const mod = e.target.getAttribute("data-mod");
+        const id = e.target.getAttribute("data-id");
+        const del = e.target.getAttribute("data-del");
+        if (mod && id) {
+          await fetch("/api/calendar/gallery", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken(), "x-tenant-id": TENANT_ID },
+            body: JSON.stringify({ action: "moderate", record_id: id, status: mod })
+          });
+          loadData();
+        } else if (del) {
+          await fetch("/api/calendar/gallery?record_id=" + encodeURIComponent(del), {
+            method: "DELETE",
+            headers: { Authorization: "Bearer " + getToken(), "x-tenant-id": TENANT_ID }
+          });
+          loadData();
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["Name", "Mobile", "Email", "Source", "MarketingOptIn", "Date"]];
+        loadedContacts.filter(c => c.marketing_opt_in && c.phone).forEach(c => {
+          rows.push([c.name, c.phone_display || c.phone, c.email, c.source || "", "TRUE", c.created_at || ""]);
+        });
+        const csv = rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "BRO_OptedIn_Contacts.csv";
+        a.click();
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", loadData);
+
+      (async () => {
+        if (await verifyAdmin()) loadData();
+      })();
+    })();
+  </script>
+</body>
+
+</html>

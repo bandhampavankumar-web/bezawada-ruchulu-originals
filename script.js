@@ -1068,8 +1068,11 @@ function initAuth() {
 
       const name = document.getElementById("registerName").value.trim();
       const email = document.getElementById("registerEmail").value.trim();
+      const phoneEl = document.getElementById("registerPhone");
+      const phone = phoneEl ? phoneEl.value.trim() : "";
       const password = document.getElementById("registerPassword").value;
       const consentCheckbox = document.getElementById("registerConsent");
+      const marketingCheckbox = document.getElementById("registerMarketingOptIn");
       const submitBtn = document.getElementById("registerSubmitBtn");
       const btnText = submitBtn.querySelector(".btn-text");
 
@@ -1096,8 +1099,11 @@ function initAuth() {
           body: JSON.stringify({
             name,
             email,
+            phone,
             password,
-            consentAccepted: consentCheckbox ? consentCheckbox.checked : true
+            marketingOptIn: marketingCheckbox ? marketingCheckbox.checked : false,
+            consentAccepted: consentCheckbox ? consentCheckbox.checked : true,
+            source: "storefront"
           })
         });
 

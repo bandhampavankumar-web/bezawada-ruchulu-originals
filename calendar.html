@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 Custom Photo Calendar &amp; Mobile Wallpaper Studio | Bezawada Ruchulu Originals</title>
+  <meta name="description"
+    content="Create your personalized 2027 photo calendar and mobile lock-screen wallpapers with Indian & Karnataka holidays and custom family dates. 100% private on your device.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="Assets/Brand_logo.png">
+  <style>
+    body { background: #f6f7f2; color: var(--color-on-surface); }
+
+    .cal-hero {
+      background: linear-gradient(135deg, #103523 0%, #1d4f36 60%, #4b311e 100%);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .cal-hero h1 {
+      color: #fff;
+      font-size: clamp(24px, 4vw, 36px);
+      margin: 0 0 8px;
+    }
+
+    .cal-hero p {
+      max-width: 720px;
+      margin: 0 auto 14px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #fdf6dc;
+    }
+
+    .studio-shell {
+      max-width: 1280px;
+      margin: 22px auto 60px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .studio-shell { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background: #fff;
+      border: 1px solid #e1e6df;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(16, 53, 35, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid #cfd8cf;
+      background: #fafcfa;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      border-color: var(--color-primary);
+      background: #eef6f0;
+      box-shadow: 0 0 0 2px rgba(22, 63, 44, 0.12);
+    }
+
+    .mode-btn strong { display: block; font-size: 13.5px; color: var(--color-primary); }
+    .mode-btn span { font-size: 11.5px; color: var(--color-on-surface-variant); display: block; margin-top: 2px; }
+
+    .draft-badge {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      background: #fff8e6;
+      border: 1px solid #eed288;
+      color: #5a4204;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tpl-card {
+      border: 1.5px solid #d7dfd7;
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fff;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .tpl-card.active {
+      border-color: var(--color-primary);
+      background: #f0f7f2;
+      box-shadow: 0 0 0 2px rgba(22, 63, 44, 0.12);
+    }
+
+    .tpl-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .tpl-card span { font-size: 12.5px; font-weight: 600; color: #1b2820; line-height: 1.25; }
+
+    .month-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .month-pills { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .m-pill {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid #d5ddd5;
+      background: #fafcfa;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: #2c3b31;
+      position: relative;
+    }
+
+    .m-pill.active {
+      background: var(--color-primary);
+      color: #fff;
+      border-color: var(--color-primary);
+    }
+
+    .m-pill.has-photo::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d3a52e;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+    }
+
+    .photo-slots {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .photo-slots.grid-4 { grid-template-columns: 1fr 1fr; }
+
+    .photo-slot {
+      border: 1.5px dashed #b9c7bb;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #fbfdfb;
+      position: relative;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .photo-slot img {
+      max-width: 100%;
+      max-height: 110px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .slot-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+    .f-input, .f-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cfd8cf;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      box-sizing: border-box;
+      background: #fff;
+    }
+
+    .f-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3f4d43;
+      margin-bottom: 4px;
+    }
+
+    .dates-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .date-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f6f8f6;
+      border: 1px solid #e1e8e1;
+      font-size: 12.5px;
+    }
+
+    .preview-sticky {
+      position: sticky;
+      top: 84px;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .p-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cfd8cf;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #2c3b31;
+    }
+
+    .p-tab.active {
+      background: var(--color-primary);
+      color: #fff;
+      border-color: var(--color-primary);
+    }
+
+    .canvas-stage {
+      background: #ebeeea;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 440px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 620px;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      background: #fff;
+    }
+
+    .export-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-bro {
+      background: var(--color-primary);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .btn-bro:hover { background: #1d4f36; }
+    .btn-bro:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-gold {
+      background: #d3a52e;
+      color: #18221d;
+    }
+
+    .btn-gold:hover { background: #c29520; }
+
+    .btn-soft {
+      background: #fff;
+      color: var(--color-primary);
+      border: 1px solid #b9c7bb;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .gallery-section {
+      max-width: 1280px;
+      margin: 0 auto 64px;
+      padding: 0 16px;
+    }
+
+    .insp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .insp-card {
+      background: #fff;
+      border: 1px solid #e1e6df;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .insp-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: contain;
+      background: #f4f6f3;
+    }
+
+    .insp-meta {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 17, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="nav-logo-link" href="index.html"
+        style="display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0;">
+        <img alt="Bezawada Ruchulu Originals Logo" class="logo-img" src="Assets/Brand_logo.png">
+        <span class="brand-name-text"
+          style="font-family: 'Source Serif 4', serif; font-size: 20px; font-weight: 700; color: var(--color-primary); letter-spacing: -0.01em; white-space: nowrap;">
+          Bezawada Ruchulu Originals
+        </span>
+      </a>
+      <nav class="nav-menu">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="catalog.html">Catalog</a>
+        <a class="nav-link active" href="calendar.html">2027 Calendar Studio</a>
+      </nav>
+      <div class="nav-right">
+        <div id="appNavMenuMount"></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="cal-hero">
+    <h1>Create Your 2027 Photo Calendar &amp; Mobile Wallpapers</h1>
+    <p>
+      Upload 1 or 4 photos per month, mark your family's special dates, and download printable A4 pages &amp; phone
+      lock-screen wallpapers—with merged India Central &amp; Karnataka 2027 Holidays.
+    </p>
+    <div class="privacy-pill">
+      <span>🔒</span>
+      <span><strong>100% Private on Your Device:</strong> Your photos and personal dates are never uploaded to our servers.</span>
+    </div>
+  </section>
+
+  <main class="studio-shell">
+    <!-- LEFT EDITOR COLUMN -->
+    <div>
+      <!-- 1. Save Mode -->
+      <section class="panel-card">
+        <div class="panel-title">1. Choose Your Workspace Mode</div>
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active" id="modeQuickBtn">
+            <strong>Quick Create</strong>
+            <span>No saving. Clears when you leave or close this tab.</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeDraftBtn">
+            <strong>5-Day Device Draft</strong>
+            <span>Auto-saves privately on this browser for 5 days.</span>
+          </button>
+        </div>
+        <div id="draftStatusBar" class="draft-badge" style="display: none;">
+          <span id="draftExpiryText">Draft saved on this device · Expires in 5 days</span>
+          <button type="button" id="discardDraftBtn" class="btn-soft" style="padding:4px 10px;min-height:28px;font-size:11.5px;">Discard Draft</button>
+        </div>
+      </section>
+
+      <!-- 2. Template & Calendar Settings -->
+      <section class="panel-card">
+        <div class="panel-title">2. Template &amp; Personalization</div>
+        <div style="margin-bottom: 12px;">
+          <label class="f-label" for="calendarTitleInput">Calendar Header / Family Title</label>
+          <input id="calendarTitleInput" class="f-input" type="text" maxlength="40" value="Our 2027 Memories">
+        </div>
+        <div class="template-grid" id="templateGrid"></div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="includeHolidaysToggle" checked>
+          <span>Include India Central &amp; Karnataka 2027 Holidays</span>
+        </label>
+      </section>
+
+      <!-- 3. Month & Photos -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>3. Month Photos (<span id="activeMonthLabel">January 2027</span>)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="p-tab active" id="layout1Btn" style="padding:4px 10px;font-size:11.5px;">1 Photo</button>
+            <button type="button" class="p-tab" id="layout4Btn" style="padding:4px 10px;font-size:11.5px;">4 Photos</button>
+          </div>
+        </div>
+        <div class="month-pills" id="monthPills"></div>
+        <div style="margin-bottom:10px;">
+          <label class="f-label" for="monthCaptionInput">Optional Month Quote / Note</label>
+          <input id="monthCaptionInput" class="f-input" type="text" maxlength="65" placeholder="e.g. Fresh beginnings &amp; warm memories">
+        </div>
+        <div id="photoSlotsContainer" class="photo-slots"></div>
+      </section>
+
+      <!-- 4. Personal Dates to Remember -->
+      <section class="panel-card">
+        <div class="panel-title">4. Your Dates to Remember</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label class="f-label" for="customDateName">Person / Event Name</label>
+            <input id="customDateName" class="f-input" type="text" maxlength="32" placeholder="e.g. Amma / Rahul &amp; Priya">
+          </div>
+          <div>
+            <label class="f-label" for="customDateType">Wishes Type</label>
+            <select id="customDateType" class="f-select">
+              <option value="birthday">🎂 Birthday</option>
+              <option value="wedding">💍 Wedding Anniversary</option>
+              <option value="memorial">🕯️ Death Anniversary</option>
+              <option value="important">⭐ Simply Important Date</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
+          <div>
+            <label class="f-label" for="customDateMonth">Month</label>
+            <select id="customDateMonth" class="f-select"></select>
+          </div>
+          <div>
+            <label class="f-label" for="customDateDay">Day</label>
+            <input id="customDateDay" class="f-input" type="number" min="1" max="31" value="1">
+          </div>
+          <button type="button" id="addCustomDateBtn" class="btn-bro" style="min-height:38px;padding:8px 14px;">+ Add</button>
+        </div>
+        <div id="customDatesList" class="dates-list"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT LIVE PREVIEW & EXPORT COLUMN -->
+    <div class="preview-sticky">
+      <section class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div class="preview-tabs" style="margin-bottom:0;">
+            <button type="button" class="p-tab active" id="viewWallpaperBtn">📱 Mobile Wallpaper (9:16)</button>
+            <button type="button" class="p-tab" id="viewPrintableBtn">📄 Printable Sheet (A4)</button>
+          </div>
+          <span style="font-size:12px;color:#556059;" id="previewSizeHint">Lock-screen safe framing</span>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+
+        <div id="exportStatusMsg" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--color-primary);"></div>
+
+        <div class="export-bar">
+          <button type="button" id="dlCurrentPngBtn" class="btn-soft">Download This Month PNG</button>
+          <button type="button" id="dlAllWallpapersBtn" class="btn-bro">📱 All 12 Wallpapers (ZIP)</button>
+          <button type="button" id="dlPdfBtn" class="btn-bro btn-gold">📄 Full 2027 Calendar (PDF)</button>
+        </div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #ebefeb;display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#3f4d43;cursor:pointer;line-height:1.45;">
+            <input type="checkbox" id="galleryConsentCheck" style="margin-top:2px;">
+            <span>Optional: Feature 1 sample card of <strong id="galleryMonthRef">January 2027</strong> (with my first name) in BRO's Inspiration Gallery. I can request removal anytime.</span>
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="submitGalleryBtn" class="btn-soft" style="display:none;">Share Sample Card to Gallery</button>
+            <a id="waShareBtn" class="btn-soft" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"
+              href="https://wa.me/?text=Create%20your%20own%20free%202027%20Photo%20Calendar%20%26%20Mobile%20Wallpapers%20on%20Bezawada%20Ruchulu%20Originals%3A%20https%3A%2F%2Fwww.bezawadaruchuluoriginals.in%2Fcalendar.html">
+              💬 Share With Friends on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- CUSTOMER INSPIRATION GALLERY -->
+  <section class="gallery-section">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>✨ Customer Inspiration Gallery</span>
+        <span style="font-size:12px;font-weight:500;color:#556059;">Shared with customer consent</span>
+      </div>
+      <div id="publicGalleryGrid" class="insp-grid">
+        <p style="font-size:14px;color:#666;">Loading inspiration designs...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH GATE MODAL FOR DOWNLOAD / GALLERY SHARE -->
+  <div id="calAuthModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:18px;color:var(--color-primary);">Sign In or Create Free Account to Export</h2>
+        <button type="button" id="closeCalAuthBtn" style="border:0;background:none;font-size:22px;cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size:13px;color:#556059;margin-bottom:14px;">
+        Your calendar stays 100% private on your device. Sign in once to unlock all 12 mobile wallpapers &amp; printable PDF!
+      </p>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" id="calTabRegBtn" class="p-tab active" style="flex:1;">Create Account</button>
+        <button type="button" id="calTabLoginBtn" class="p-tab" style="flex:1;">Sign In</button>
+      </div>
+
+      <div id="calAuthMsg" style="font-size:13px;font-weight:600;margin-bottom:10px;color:#b42318;"></div>
+
+      <form id="calRegForm" style="display:grid;gap:10px;">
+        <div>
+          <label class="f-label" for="calRegName">Full Name *</label>
+          <input id="calRegName" class="f-input" type="text" required placeholder="Your full name">
+        </div>
+        <div>
+          <label class="f-label" for="calRegPhone">Mobile Number *</label>
+          <input id="calRegPhone" class="f-input" type="tel" required placeholder="10-digit mobile number">
+        </div>
+        <div>
+          <label class="f-label" for="calRegEmail">Email Address *</label>
+          <input id="calRegEmail" class="f-input" type="email" required placeholder="you@example.com">
+        </div>
+        <div>
+          <label class="f-label" for="calRegPass">Password * (min 6 chars)</label>
+          <input id="calRegPass" class="f-input" type="password" minlength="6" required placeholder="Create password">
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#46544a;cursor:pointer;">
+          <input type="checkbox" id="calRegConsent" required style="margin-top:2px;">
+          <span>I consent to <strong>BEZAWADA RUCHULU ORIGINALS</strong> processing my contact details per the <a href="privacy-policy.html" target="_blank">Privacy &amp; DPDP Notice</a>.</span>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#46544a;cursor:pointer;">
+          <input type="checkbox" id="calRegMarketing" style="margin-top:2px;">
+          <span>Optional: Send me festival specials and offers on WhatsApp/SMS.</span>
+        </label>
+        <button type="submit" class="btn-bro">Create Account &amp; Continue</button>
+      </form>
+
+      <form id="calLoginForm" style="display:none;gap:10px;">
+        <div>
+          <label class="f-label" for="calLoginEmail">Email Address *</label>
+          <input id="calLoginEmail" class="f-input" type="email" required placeholder="you@example.com">
+        </div>
+        <div>
+          <label class="f-label" for="calLoginPass">Password *</label>
+          <input id="calLoginPass" class="f-input" type="password" required placeholder="Your password">
+        </div>
+        <button type="submit" class="btn-bro">Sign In &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- iOS / MOBILE SINGLE IMAGE PREVIEW FALLBACK MODAL -->
+  <div id="iosSaveModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--color-primary);">Save Image</strong>
+        <button type="button" id="closeIosModalBtn" style="border:0;background:none;font-size:22px;cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size:12.5px;color:#556059;margin-bottom:10px;">On iPhone/iPad, tap and hold the image below and select <strong>Save to Photos</strong>.</p>
+      <img id="iosSaveImg" alt="Calendar Export" style="max-width:100%;max-height:65vh;border-radius:10px;border:1px solid #ddd;">
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="nav-menu.js"></script>
+  <script src="calendar-studio.js"></script>
+</body>
+
+</html>

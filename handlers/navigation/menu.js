@@ -21,10 +21,26 @@ const MENU_REGISTRY = [
     tenants: ["*"]
   },
   {
+    id: "calendar_studio",
+    label: "2027 Calendar Studio",
+    icon: "calendar_month",
+    href: "calendar.html",
+    roles: ["*"],
+    tenants: ["*"]
+  },
+  {
     id: "studio",
     label: "Catalog Studio",
     icon: "inventory_2",
     href: "admin-catalog.html",
+    roles: ["tenant_admin", "admin"],
+    tenants: ["*"]
+  },
+  {
+    id: "calendar_admin",
+    label: "Calendar Gallery & Leads",
+    icon: "collections",
+    href: "admin-calendar.html",
     roles: ["tenant_admin", "admin"],
     tenants: ["*"]
   },

@@ -35,6 +35,7 @@
         <a class="nav-link active" href="#">Home</a>
         <a class="nav-link" href="#spices">Spice Powders</a>
         <a class="nav-link" href="#sweets">Sweets & Delicacies</a>
+        <a class="nav-link" href="calendar.html">2027 Calendar</a>
       </nav>
 
       <div class="nav-right">
@@ -639,6 +640,27 @@
         <p class="font-label-sm free-del-msg">Free delivery on orders over ₹1000</p>
       </div>
     </section>
+
+    <!-- New Year 2027 Custom Calendar & Mobile Wallpaper Studio Promo -->
+    <section style="background: linear-gradient(135deg, #103523 0%, #1d4f36 65%, #5b321f 100%); color: #fff; padding: 44px 20px; text-align: center;">
+      <div class="container-max" style="max-width: 820px; margin: 0 auto;">
+        <span style="display: inline-block; background: rgba(211,165,46,0.22); color: #f6df98; border: 1px solid rgba(211,165,46,0.5); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 10px;">
+          NEW YEAR 2027 SPECIAL · FREE &amp; 100% PRIVATE
+        </span>
+        <h2 class="font-headline-lg" style="color: #fff; margin-bottom: 10px;">
+          Create Your Custom 2027 Photo Calendar &amp; Phone Wallpapers
+        </h2>
+        <p style="color: rgba(255,255,255,0.88); font-size: 15px; line-height: 1.6; margin-bottom: 20px;">
+          Add your favorite family photos (1 or 4 per month), choose from 6 Karnataka &amp; heritage themes with
+          merged India &amp; Karnataka 2027 holidays, mark your birthdays &amp; anniversaries, and export print-ready PDFs
+          plus 12 mobile lock-screen wallpapers—kept strictly on your device.
+        </p>
+        <a href="calendar.html" class="btn" style="background: #d3a52e; color: #18221d; font-weight: 700; padding: 12px 26px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined">calendar_month</span>
+          Design My 2027 Calendar Free
+        </a>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -985,6 +1007,15 @@
           </div>
 
           <div class="auth-form-group">
+            <label class="auth-label" for="registerPhone">Mobile Number (WhatsApp / Call)</label>
+            <div class="auth-input-wrapper">
+              <span class="material-symbols-outlined auth-input-icon">call</span>
+              <input type="tel" id="registerPhone" class="auth-input" placeholder="10-digit mobile number (e.g. 9876543210)"
+                autocomplete="tel" required>
+            </div>
+          </div>
+
+          <div class="auth-form-group">
             <label class="auth-label" for="registerPassword">Password</label>
             <div class="auth-input-wrapper">
               <span class="material-symbols-outlined auth-input-icon">lock</span>
@@ -1000,7 +1031,11 @@
           <div class="auth-form-group" style="margin-top: 4px;">
             <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--color-on-surface-variant);cursor:pointer;line-height:1.45;">
               <input type="checkbox" id="registerConsent" required style="margin-top:3px;">
-              <span>I consent to <strong>BEZAWADA RUCHULU ORIGINALS</strong> processing my name and email for account access and order updates as described in the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy &amp; DPDP Act Notice</a>.</span>
+              <span>I consent to <strong>BEZAWADA RUCHULU ORIGINALS</strong> processing my name, email, and mobile number for account access and order updates as described in the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy &amp; DPDP Act Notice</a>.</span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--color-on-surface-variant);cursor:pointer;line-height:1.45;margin-top:6px;">
+              <input type="checkbox" id="registerMarketingOptIn" style="margin-top:3px;">
+              <span>Optional: Send me festival specials, new launches, and offers via WhatsApp or SMS.</span>
             </label>
           </div>
 

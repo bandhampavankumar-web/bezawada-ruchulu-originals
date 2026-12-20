@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { name, email, password, role, consentAccepted } = req.body || {};
+    const { name, email, password, role, phone, marketingOptIn, consentAccepted, source } = req.body || {};
     const tenantId = resolveTenantId(req);
 
     if (!email || !password) {
@@ -43,6 +43,20 @@ module.exports = async function handler(req, res) {
 
     if (password.length < 6) {
       return res.status(400).json({ success: false, error: "Password must be at least 6 characters." });
+    }
+
+    let phoneNormalized = "";
+    let phoneDisplay = "";
+    if (phone !== undefined && phone !== null && String(phone).trim() !== "") {
+      const digits = String(phone).replace(/\D/g, "");
+      if (digits.length === 10) {
+        phoneNormalized = "91" + digits;
+      } else if (digits.length >= 11 && digits.length <= 13) {
+        phoneNormalized = digits;
+      } else {
+        return res.status(400).json({ success: false, error: "Please enter a valid 10-digit mobile number." });
+      }
+      phoneDisplay = String(phone).trim();
     }
 
     const emailNormalized = email.trim().toLowerCase();
@@ -77,6 +91,34 @@ module.exports = async function handler(req, res) {
 
     // 3. Insert into Google Sheet
     await sheets.insert("Users", newUserRecord);
+
+    // 3b. Store encrypted contact profile (phone + marketing opt-in) in Data
+    if (phoneNormalized || marketingOptIn) {
+      try {
+        await sheets.insert("Data", {
+          tenant_id: tenantId,
+          record_id: "ctc_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12),
+          user_id: userId,
+          data_type: "customer_contact",
+          payload_enc: encrypt({
+            user_id: userId,
+            name: name ? name.trim() : "Customer",
+            email: emailNormalized,
+            phone: phoneNormalized,
+            phone_display: phoneDisplay,
+            marketing_opt_in: Boolean(marketingOptIn),
+            consent_dpdp: Boolean(consentAccepted),
+            source: source ? String(source).slice(0, 40) : "storefront",
+            created_at: now
+          }),
+          hmac_tag: phoneNormalized ? blindIndex("phone:" + phoneNormalized) : emailHash,
+          created_at: now,
+          updated_at: now
+        });
+      } catch (e) {
+        console.warn("Contact record insert warning:", e.message);
+      }
+    }
 
     // 4. Audit Log
     try {
