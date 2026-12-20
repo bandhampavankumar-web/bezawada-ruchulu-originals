@@ -584,9 +584,41 @@
         </div>
       </section>
 
-      <!-- 2. Template, Photo Frame & Calendar Settings -->
+      <!-- 2. Personal Dates to Remember -->
       <section class="panel-card">
-        <div class="panel-title">2. Template, Photo Frame &amp; Holidays</div>
+        <div class="panel-title">2. Your Dates to Remember</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label class="f-label" for="customDateName">Person / Event Name</label>
+            <input id="customDateName" class="f-input" type="text" maxlength="32" placeholder="e.g. Amma / Rahul &amp; Priya">
+          </div>
+          <div>
+            <label class="f-label" for="customDateType">Wishes Type</label>
+            <select id="customDateType" class="f-select">
+              <option value="birthday">🎂 Birthday</option>
+              <option value="wedding">💍 Wedding Anniversary</option>
+              <option value="memorial">🕯️ Death Anniversary</option>
+              <option value="important">⭐ Simply Important Date</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
+          <div>
+            <label class="f-label" for="customDateMonth">Month</label>
+            <select id="customDateMonth" class="f-select"></select>
+          </div>
+          <div>
+            <label class="f-label" for="customDateDay">Day</label>
+            <input id="customDateDay" class="f-input" type="number" min="1" max="31" value="1">
+          </div>
+          <button type="button" id="addCustomDateBtn" class="btn-bro" style="min-height:38px;padding:8px 14px;">+ Add</button>
+        </div>
+        <div id="customDatesList" class="dates-list"></div>
+      </section>
+
+      <!-- 3. Template & Calendar Settings -->
+      <section class="panel-card">
+        <div class="panel-title">3. Template &amp; Holidays</div>
         <div style="margin-bottom: 12px;">
           <label class="f-label" for="calendarTitleInput">Calendar Header / Family Title</label>
           <input id="calendarTitleInput" class="f-input" type="text" maxlength="40" value="Our 2027 Memories">
@@ -594,16 +626,6 @@
 
         <label class="f-label">Calendar Color Theme</label>
         <div class="template-grid" id="templateGrid"></div>
-
-        <div style="margin-top: 12px;">
-          <label class="f-label">Photo Frame Shape</label>
-          <div class="frame-grid" id="frameStyleGrid">
-            <button type="button" class="frame-btn active" data-frame="rounded">Rounded</button>
-            <button type="button" class="frame-btn" data-frame="arch">Royal Arch</button>
-            <button type="button" class="frame-btn" data-frame="polaroid">Polaroid</button>
-            <button type="button" class="frame-btn" data-frame="editorial">Editorial</button>
-          </div>
-        </div>
 
         <div style="display:grid;gap:6px;margin-top:12px;">
           <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
@@ -617,10 +639,10 @@
         </div>
       </section>
 
-      <!-- 3. Month & Photos -->
+      <!-- 4. Month & Photos -->
       <section class="panel-card">
         <div class="panel-title">
-          <span>3. Month Photos (<span id="activeMonthLabel">January 2027</span>)</span>
+          <span>4. Month Photos (<span id="activeMonthLabel">January 2027</span>)</span>
           <div style="display:flex;gap:6px;">
             <button type="button" class="p-tab active" id="layout1Btn" style="padding:4px 10px;font-size:11.5px;">1 Photo</button>
             <button type="button" class="p-tab" id="layout4Btn" style="padding:4px 10px;font-size:11.5px;">4 Photos</button>
@@ -701,38 +723,6 @@
           </div>
         </div>
       </section>
-
-      <!-- 4. Personal Dates to Remember -->
-      <section class="panel-card">
-        <div class="panel-title">4. Your Dates to Remember</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div>
-            <label class="f-label" for="customDateName">Person / Event Name</label>
-            <input id="customDateName" class="f-input" type="text" maxlength="32" placeholder="e.g. Amma / Rahul &amp; Priya">
-          </div>
-          <div>
-            <label class="f-label" for="customDateType">Wishes Type</label>
-            <select id="customDateType" class="f-select">
-              <option value="birthday">🎂 Birthday</option>
-              <option value="wedding">💍 Wedding Anniversary</option>
-              <option value="memorial">🕯️ Death Anniversary</option>
-              <option value="important">⭐ Simply Important Date</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
-          <div>
-            <label class="f-label" for="customDateMonth">Month</label>
-            <select id="customDateMonth" class="f-select"></select>
-          </div>
-          <div>
-            <label class="f-label" for="customDateDay">Day</label>
-            <input id="customDateDay" class="f-input" type="number" min="1" max="31" value="1">
-          </div>
-          <button type="button" id="addCustomDateBtn" class="btn-bro" style="min-height:38px;padding:8px 14px;">+ Add</button>
-        </div>
-        <div id="customDatesList" class="dates-list"></div>
-      </section>
     </div>
 
     <!-- RIGHT LIVE PREVIEW & EXPORT COLUMN -->
@@ -803,7 +793,7 @@
   <footer>
     <div class="footer-bottom" style="justify-content:center;text-align:center;flex-direction:column;gap:4px;">
       <p class="font-label-sm footer-powered-by">
-        Powered by <a href="https://www.mitrai.one/" target="_blank" rel="noopener">mitrai.one</a>
+        Bezawada Ruchulu Originals · Powered by <a href="https://www.mitrai.one/" target="_blank" rel="noopener">mitrai.one</a>
       </p>
       <p class="font-label-sm footer-copyright">© 2026 Bezawada Ruchulu Originals · <a href="privacy-policy.html" style="color:rgba(255,255,255,0.75);">Privacy Policy</a> · <a href="terms-of-service.html" style="color:rgba(255,255,255,0.75);">Terms of Service</a></p>
     </div>

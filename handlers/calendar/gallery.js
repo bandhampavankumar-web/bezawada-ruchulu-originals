@@ -17,6 +17,27 @@ function safeDecrypt(raw) {
   }
 }
 
+async function resolveUserIdentity(tenantId, userId) {
+  try {
+    const userRow = await sheets.findOne("Users", tenantId, { user_id: userId });
+    if (!userRow) return { user_email: "", user_name: "" };
+    return {
+      user_email: safeDecrypt(userRow.email_enc) || "",
+      user_name: safeDecrypt(userRow.name_enc) || ""
+    };
+  } catch (e) {
+    return { user_email: "", user_name: "" };
+  }
+}
+
+function formatIstTimestamp(isoStr) {
+  try {
+    return new Date(isoStr).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour12: true });
+  } catch (e) {
+    return isoStr;
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
@@ -66,10 +87,25 @@ module.exports = async function handler(req, res) {
           .filter(Boolean)
           .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 
+        const exportsAudit = rawExports
+          .map(r => {
+            const p = safeDecrypt(r.payload_enc);
+            if (!p) return null;
+            return {
+              record_id: r.record_id,
+              user_id: r.user_id || p.user_id || "",
+              created_at: r.created_at,
+              ...p
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) => String(b.consent_timestamp || b.exported_at || b.created_at || "").localeCompare(String(a.consent_timestamp || a.exported_at || a.created_at || "")));
+
         return res.status(200).json({
           success: true,
           gallery,
           contacts,
+          exportsAudit,
           exportsCount: rawExports.length
         });
       }
@@ -140,25 +176,54 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ success: true, record_id: body.record_id, status: body.status });
       }
 
-      // B. Lightweight non-photo export log
+      // B. Consent & export audit log (login, calendar header, date, timestamp — zero photos stored)
       if (body.action === "log_export") {
         const recordId = "calx_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+        const identity = await resolveUserIdentity(tenantId, session.sub);
+        const consentAccepted = body.content_responsibility_consent === true;
+        const calendarHeader = String(body.calendar_header || "Our 2027 Memories").trim().slice(0, 60);
+        const consentDate = String(body.consent_date || now.slice(0, 10)).slice(0, 20);
+        const consentTimestampIst = formatIstTimestamp(now);
+
         await sheets.insert("Data", {
           tenant_id: tenantId,
           record_id: recordId,
           user_id: session.sub,
           data_type: DATA_TYPE_EXPORT,
           payload_enc: encrypt({
-            template_id: String(body.template_id || ""),
-            export_type: String(body.export_type || "pdf"),
-            save_mode: String(body.save_mode || "quick"),
+            user_id: session.sub,
+            user_email: identity.user_email,
+            user_name: identity.user_name,
+            calendar_header: calendarHeader,
+            template_id: String(body.template_id || "").slice(0, 40),
+            export_type: String(body.export_type || "pdf").slice(0, 32),
+            save_mode: String(body.save_mode || "quick").slice(0, 20),
             photo_months_count: Number(body.photo_months_count) || 0,
+            content_responsibility_consent: consentAccepted,
+            consent_version: "ToS-Sec5-2026-12",
+            consent_date: consentDate,
+            consent_timestamp: now,
+            consent_timestamp_ist: consentTimestampIst,
             exported_at: now
           }),
           hmac_tag: blindIndex("calx:" + session.sub),
           created_at: now,
           updated_at: now
         });
+
+        try {
+          await sheets.insert("AuditLogs", {
+            tenant_id: tenantId,
+            log_id: "log_" + crypto.randomUUID().slice(0, 8),
+            timestamp: now,
+            user_id: session.sub,
+            action: "CALENDAR_CONSENT_EXPORT",
+            ip_address: req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown"
+          });
+        } catch (auditErr) {
+          console.warn("Calendar AuditLog warning:", auditErr.message);
+        }
+
         return res.status(201).json({ success: true, record_id: recordId });
       }
 
@@ -184,6 +249,7 @@ module.exports = async function handler(req, res) {
         .trim()
         .slice(0, 36);
       const recordId = "calg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+      const identity = await resolveUserIdentity(tenantId, session.sub);
 
       await sheets.insert("Data", {
         tenant_id: tenantId,
@@ -192,12 +258,16 @@ module.exports = async function handler(req, res) {
         data_type: DATA_TYPE_GALLERY,
         payload_enc: encrypt({
           user_id: session.sub,
+          user_email: identity.user_email,
           creator_name: creatorName || "BRO Customer",
+          calendar_header: String(body.calendar_header || "Our 2027 Memories").trim().slice(0, 60),
           template_id: String(body.template_id || "").slice(0, 40),
           template_name: String(body.template_name || "Custom 2027").slice(0, 60),
           month_label: String(body.month_label || "2027").slice(0, 30),
           preview_url: dataUrl,
           showcase_consent: true,
+          content_responsibility_consent: body.content_responsibility_consent === true,
+          consent_timestamp: now,
           status: "pending_approval",
           created_at: now
         }),

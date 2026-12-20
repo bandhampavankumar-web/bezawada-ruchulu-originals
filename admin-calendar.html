@@ -89,6 +89,29 @@
 
       <section class="studio-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;">Calendar Consent &amp; Export Audit Log</h2>
+          <button type="button" id="exportAuditCsvBtn" class="btn-outline">Export Consent Audit CSV</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Timestamp (IST)</th>
+                <th>User Login</th>
+                <th>Calendar Header</th>
+                <th>Export Type</th>
+                <th>Responsibility Consent</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="5">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="studio-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
           <h2 style="margin:0;">Registered Customer Contacts</h2>
           <button type="button" id="exportCsvBtn" class="btn-studio">Export Opted-In CSV</button>
         </div>
@@ -119,6 +142,7 @@
       const TOKEN_KEY = "bro-auth-token";
       const TENANT_ID = "tenant_bro";
       let loadedContacts = [];
+      let loadedAudit = [];
 
       function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
       function esc(v) {
@@ -166,12 +190,35 @@
 
           const gallery = data.gallery || [];
           const contacts = data.contacts || [];
+          const exportsAudit = data.exportsAudit || [];
           loadedContacts = contacts;
+          loadedAudit = exportsAudit;
 
           document.getElementById("statContacts").textContent = contacts.length;
           document.getElementById("statOptIn").textContent = contacts.filter(c => c.marketing_opt_in).length;
           document.getElementById("statPending").textContent = gallery.filter(g => g.status === "pending_approval").length;
           document.getElementById("statExports").textContent = data.exportsCount || 0;
+
+          const aBody = document.getElementById("auditTableBody");
+          if (!exportsAudit.length) {
+            aBody.innerHTML = '<tr><td colspan="5" style="color:#666;">No calendar export consents recorded yet.</td></tr>';
+          } else {
+            aBody.innerHTML = exportsAudit.map(a => `
+              <tr>
+                <td>
+                  <strong>${esc(a.consent_date || (a.created_at ? a.created_at.slice(0, 10) : "—"))}</strong>
+                  <div style="font-size:11.5px;color:#556059;">${esc(a.consent_timestamp_ist || a.consent_timestamp || a.created_at || "")}</div>
+                </td>
+                <td>
+                  <strong>${esc(a.user_email || a.user_id || "Signed-in User")}</strong>
+                  ${a.user_name ? `<div style="font-size:11.5px;color:#556059;">${esc(a.user_name)}</div>` : ""}
+                </td>
+                <td>${esc(a.calendar_header || "Our 2027 Memories")}</td>
+                <td>${esc(a.export_type || "—")} (${esc(a.save_mode || "quick")})</td>
+                <td>${a.content_responsibility_consent ? '<span class="badge badge-approved">Accepted (' + esc(a.consent_version || "v1") + ')</span>' : '<span class="badge badge-pending_approval">Legacy</span>'}</td>
+              </tr>
+            `).join("");
+          }
 
           const grid = document.getElementById("galleryGrid");
           if (!gallery.length) {
@@ -233,6 +280,30 @@
           });
           loadData();
         }
+      });
+
+      document.getElementById("exportAuditCsvBtn").addEventListener("click", () => {
+        const rows = [["Date", "TimestampIST", "TimestampISO", "UserEmail", "UserName", "UserId", "CalendarHeader", "ExportType", "ConsentAccepted", "ConsentVersion"]];
+        loadedAudit.forEach(a => {
+          rows.push([
+            a.consent_date || "",
+            a.consent_timestamp_ist || "",
+            a.consent_timestamp || a.created_at || "",
+            a.user_email || "",
+            a.user_name || "",
+            a.user_id || "",
+            a.calendar_header || "",
+            a.export_type || "",
+            a.content_responsibility_consent ? "TRUE" : "FALSE",
+            a.consent_version || ""
+          ]);
+        });
+        const csv = rows.map(r => r.map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "BRO_Calendar_Consent_Audit.csv";
+        a.click();
       });
 
       document.getElementById("exportCsvBtn").addEventListener("click", () => {

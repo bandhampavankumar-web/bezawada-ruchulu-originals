@@ -34,10 +34,10 @@
     "3-19": "Mahavir Jayanti",
     "4-1": "May Day",
     "4-9": "Basava Jayanti",
-    "4-17": "Bakrid (Id-ul-Zuha)*",
+    "4-17": "Bakrid (Id-ul-Zuha)",
     "4-20": "Buddha Purnima",
-    "5-16": "Muharram*",
-    "7-15": "Independence Day & Eid-e-Milad*",
+    "5-16": "Muharram",
+    "7-15": "Independence Day & Eid-e-Milad",
     "7-25": "Janmashtami",
     "8-4": "Ganesh Chaturthi",
     "8-29": "Mahalaya Amavasye",
@@ -285,7 +285,7 @@
       state.saveMode = "draft";
       state.hasPersistedDraft = true;
       state.templateId = record.templateId || state.templateId;
-      state.frameStyle = record.frameStyle || state.frameStyle;
+      state.frameStyle = "rounded";
       state.title = record.title || state.title;
       state.includeHolidays = record.includeHolidays !== false;
       state.extraClockSpace = Boolean(record.extraClockSpace);
@@ -693,9 +693,9 @@
       lastSlotRects = slotRects;
     }
 
-    // Calendar Card
-    const footerReserve = isWallpaper ? 128 : 114;
-    const cardY = photoY + photoH + (state.frameStyle === "polaroid" ? 42 : 24);
+    // Calendar Card (footerReserve keeps text safely inside inner borders >= 36px from canvas edge)
+    const footerReserve = isWallpaper ? 124 : 112;
+    const cardY = photoY + photoH + 24;
     const cardH = H - cardY - footerReserve;
 
     ctx.save();
@@ -813,8 +813,10 @@
     });
 
     ctx.textAlign = "left";
+    const logoSize = isWallpaper ? 90 : 82;
+    const legendTextW = broLogoImg ? (innerW - logoSize - 20) : innerW;
     const maxItems = 8;
-    const colWidth = innerW / 2;
+    const colWidth = legendTextW / 2;
     const shown = legendEntries.slice(0, maxItems);
     shown.forEach((entry, i) => {
       const col = i < 4 ? 0 : 1;
@@ -825,37 +827,25 @@
       if (entry.isCustom) {
         ctx.save();
         ctx.fillStyle = tpl.specialBg;
-        roundRectPath(ctx, lx - 4, ly - 22, colWidth - 14, 30, 6);
+        roundRectPath(ctx, lx - 4, ly - 22, colWidth - 12, 30, 6);
         ctx.fill();
         ctx.restore();
       }
-      ctx.font = entry.isCustom ? "700 22px system-ui, sans-serif" : "600 21px system-ui, sans-serif";
+      ctx.font = entry.isCustom ? "700 21px system-ui, sans-serif" : "600 20px system-ui, sans-serif";
       ctx.fillStyle = entry.isCustom ? (tpl.darkWallpaper ? "#ffd4e4" : entry.color) : tpl.ink;
-      ctx.fillText(entry.text.slice(0, 32), lx + 2, ly);
+      ctx.fillText(entry.text.slice(0, 29), lx + 2, ly);
     });
 
     if (!shown.length) {
       ctx.fillStyle = tpl.muted;
-      ctx.font = "italic 22px system-ui, sans-serif";
-      ctx.fillText("Add birthdays, anniversaries, or special dates to highlight them here.", innerX, legendY + 26);
+      ctx.font = "italic 21px system-ui, sans-serif";
+      ctx.fillText("Add birthdays or anniversaries to highlight here.", innerX, legendY + 26);
     }
 
-    // Bottom Footer: Left disclaimer, Centered "powered by mitrai.one", Clear Larger BRO Logo bottom-right
-    const footerTextColor = tpl.darkWallpaper ? "rgba(255,255,255,0.72)" : "rgba(35,45,38,0.78)";
-    ctx.fillStyle = footerTextColor;
-    ctx.font = "500 16px system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("*Lunar dates subject to moon sighting", padX, H - 62);
-
-    ctx.font = "700 20px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.ink;
-    ctx.fillText("powered by mitrai.one", W / 2, H - 30);
-
+    // Clear Larger BRO Logo placed inside Calendar Card (bottom-right of holidays/legend area)
     if (broLogoImg) {
-      const logoSize = isWallpaper ? 96 : 88;
-      const lx = W - padX - logoSize;
-      const ly = H - logoSize - 18;
+      const lx = innerX + innerW - logoSize;
+      const ly = cardY + cardH - logoSize - 14;
       ctx.save();
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
@@ -869,6 +859,20 @@
       ctx.drawImage(broLogoImg, lx, ly, logoSize, logoSize);
       ctx.restore();
     }
+
+    // Bottom Footer strictly inside decorative borders (y <= H - 52, clearing H - 36 inner border)
+    const footerTextColor = tpl.darkWallpaper ? "rgba(255,255,255,0.78)" : "rgba(35,45,38,0.82)";
+    if (state.includeHolidays && monthIndex === 2) {
+      ctx.fillStyle = footerTextColor;
+      ctx.font = "500 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("*Lunar date subject to moon sighting", W / 2, H - 84);
+    }
+
+    ctx.font = "700 19px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.ink;
+    ctx.fillText("Bezawada Ruchulu Originals  \u2022  Powered by mitrai.one", W / 2, H - 54);
   }
 
   async function renderPreview() {
@@ -886,12 +890,6 @@
         <span>${t.name}</span>
       </button>
     `).join("");
-  }
-
-  function renderFrameButtons() {
-    document.querySelectorAll("#frameStyleGrid .frame-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-frame") === state.frameStyle);
-    });
   }
 
   function renderCanvasStyleButtons() {
@@ -1028,6 +1026,8 @@
   async function logExportMetadata(exportType) {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
+    const respCheck = document.getElementById("contentResponsibilityCheck");
+    const now = new Date();
     try {
       await fetch("/api/calendar/gallery", {
         method: "POST",
@@ -1039,9 +1039,13 @@
         body: JSON.stringify({
           action: "log_export",
           template_id: state.templateId,
+          calendar_header: (state.title || DEFAULT_TITLE).trim(),
           export_type: exportType,
           save_mode: state.saveMode,
-          photo_months_count: state.months.filter(m => m.photos.some(Boolean)).length
+          photo_months_count: state.months.filter(m => m.photos.some(Boolean)).length,
+          content_responsibility_consent: Boolean(respCheck && respCheck.checked),
+          consent_timestamp: now.toISOString(),
+          consent_date: now.toLocaleDateString("en-CA")
         })
       });
     } catch (e) {}
@@ -1183,6 +1187,8 @@
         },
         body: JSON.stringify({
           showcaseConsent: true,
+          content_responsibility_consent: true,
+          calendar_header: (state.title || DEFAULT_TITLE).trim(),
           preview_url: dataUrl,
           creator_name: creatorName,
           template_id: tpl.id,
@@ -1363,15 +1369,6 @@
       if (!btn) return;
       state.templateId = btn.getAttribute("data-tpl");
       renderTemplates();
-      saveDraftToIdb();
-      renderPreview();
-    });
-
-    document.getElementById("frameStyleGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-frame]");
-      if (!btn) return;
-      state.frameStyle = btn.getAttribute("data-frame");
-      renderFrameButtons();
       saveDraftToIdb();
       renderPreview();
     });
@@ -1645,7 +1642,6 @@
     document.getElementById("extraClockSpaceToggle").checked = state.extraClockSpace;
     updateModeAndDraftUI();
     renderTemplates();
-    renderFrameButtons();
     renderMonthPills();
     renderPhotoSlots();
     renderCustomDates();
