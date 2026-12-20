@@ -4,6 +4,7 @@
  */
 (function () {
   const YEAR = 2027;
+  const DEFAULT_TITLE = "Our 2027 Memories";
   const TOKEN_KEY = "bro-auth-token";
   const PROFILE_KEY = "bro-user-profile";
   const TENANT_ID = "tenant_bro";
@@ -67,6 +68,8 @@
       sunday: "#b42318",
       saturday: "#24573d",
       holidayBg: "#fdf2d3",
+      specialBg: "#fde6ee",
+      specialBorder: "#d63b72",
       darkWallpaper: true,
       borderStyle: "double"
     },
@@ -83,6 +86,8 @@
       sunday: "#b42318",
       saturday: "#2c5e3b",
       holidayBg: "#e6f2e8",
+      specialBg: "#fff0d6",
+      specialBorder: "#c47d14",
       darkWallpaper: false,
       borderStyle: "botanical"
     },
@@ -99,6 +104,8 @@
       sunday: "#b42318",
       saturday: "#8c3b1b",
       holidayBg: "#fbead4",
+      specialBg: "#fce4ec",
+      specialBorder: "#c23b75",
       darkWallpaper: false,
       borderStyle: "classic"
     },
@@ -115,6 +122,8 @@
       sunday: "#b42318",
       saturday: "#4b5a51",
       holidayBg: "#eef1ee",
+      specialBg: "#e6f4ec",
+      specialBorder: "#1b6b42",
       darkWallpaper: false,
       borderStyle: "minimal"
     },
@@ -131,6 +140,8 @@
       sunday: "#ff7a70",
       saturday: "#c8d6cc",
       holidayBg: "#282315",
+      specialBg: "#3d2230",
+      specialBorder: "#f085ad",
       darkWallpaper: true,
       borderStyle: "minimal"
     },
@@ -147,6 +158,8 @@
       sunday: "#b42318",
       saturday: "#5b321f",
       holidayBg: "#faebd7",
+      specialBg: "#fde5ec",
+      specialBorder: "#c23b75",
       darkWallpaper: false,
       borderStyle: "polaroid"
     }
@@ -159,20 +172,41 @@
     important: { label: "Important", badge: "⭐", color: "#1d5b3a" }
   };
 
-  // State
-  const state = {
-    saveMode: "quick", // "quick" | "draft"
-    templateId: "bengaluru_royal",
-    title: "Our 2027 Memories",
-    includeHolidays: true,
-    activeMonth: 0,
-    viewMode: "wallpaper", // "wallpaper" | "printable"
-    months: Array.from({ length: 12 }, () => ({
-      layout: 1, // 1 | 4
+  function makeEmptyMonths() {
+    return Array.from({ length: 12 }, () => ({
+      layout: 1,
       photos: [null, null, null, null],
       caption: ""
-    })),
-    customDates: [], // { id, month, day, name, type }
+    }));
+  }
+
+  function normalizeSlot(val) {
+    if (!val) return null;
+    if (typeof val === "string") return { src: val, panX: 0.5, panY: 0.5, zoom: 1 };
+    if (val && typeof val.src === "string") {
+      return {
+        src: val.src,
+        panX: typeof val.panX === "number" ? val.panX : 0.5,
+        panY: typeof val.panY === "number" ? val.panY : 0.5,
+        zoom: typeof val.zoom === "number" ? val.zoom : 1
+      };
+    }
+    return null;
+  }
+
+  const state = {
+    saveMode: "quick",
+    templateId: "bengaluru_royal",
+    frameStyle: "rounded", // "rounded" | "arch" | "polaroid" | "editorial"
+    title: DEFAULT_TITLE,
+    includeHolidays: true,
+    extraClockSpace: false,
+    activeMonth: 0,
+    activeSlot: 0,
+    viewMode: "wallpaper",
+    months: makeEmptyMonths(),
+    customDates: [],
+    hasPersistedDraft: false,
     createdAt: Date.now(),
     expiresAt: Date.now() + DRAFT_TTL_MS
   };
@@ -180,6 +214,14 @@
   const imageCache = new Map();
   let broLogoImg = null;
   let pendingExportAction = null;
+  let lastPhotoBox = null; // For pointer drag on canvas
+
+  function hasStartedWork() {
+    const hasPhoto = state.months.some(m => m.photos.some(Boolean));
+    const hasCaption = state.months.some(m => Boolean(m.caption && m.caption.trim()));
+    const hasCustomTitle = state.title.trim() !== "" && state.title.trim() !== DEFAULT_TITLE;
+    return state.hasPersistedDraft || hasPhoto || hasCaption || state.customDates.length > 0 || hasCustomTitle;
+  }
 
   // ---------------- INDEXEDDB (5-DAY DEVICE DRAFT) ----------------
 
@@ -189,9 +231,7 @@
       const req = indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) {
-          db.createObjectStore(IDB_STORE);
-        }
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -209,16 +249,19 @@
         state.createdAt = now;
         state.expiresAt = now + DRAFT_TTL_MS;
       }
+      state.hasPersistedDraft = true;
       tx.objectStore(IDB_STORE).put({
         templateId: state.templateId,
+        frameStyle: state.frameStyle,
         title: state.title,
         includeHolidays: state.includeHolidays,
+        extraClockSpace: state.extraClockSpace,
         months: state.months,
         customDates: state.customDates,
         createdAt: state.createdAt,
         expiresAt: state.expiresAt
       }, DRAFT_KEY);
-      updateDraftBadge();
+      updateModeAndDraftUI();
     } catch (e) {
       console.warn("Draft save skipped:", e.message);
     }
@@ -239,11 +282,18 @@
         return;
       }
       state.saveMode = "draft";
+      state.hasPersistedDraft = true;
       state.templateId = record.templateId || state.templateId;
+      state.frameStyle = record.frameStyle || state.frameStyle;
       state.title = record.title || state.title;
       state.includeHolidays = record.includeHolidays !== false;
+      state.extraClockSpace = Boolean(record.extraClockSpace);
       if (Array.isArray(record.months) && record.months.length === 12) {
-        state.months = record.months;
+        state.months = record.months.map(m => ({
+          layout: m.layout === 4 ? 4 : 1,
+          photos: Array.from({ length: 4 }, (_, i) => normalizeSlot(m.photos && m.photos[i])),
+          caption: m.caption || ""
+        }));
       }
       state.customDates = Array.isArray(record.customDates) ? record.customDates : [];
       state.createdAt = record.createdAt || Date.now();
@@ -254,6 +304,7 @@
   }
 
   async function clearDraftFromIdb() {
+    state.hasPersistedDraft = false;
     try {
       const db = await openIdb();
       const tx = db.transaction(IDB_STORE, "readwrite");
@@ -261,12 +312,21 @@
     } catch (e) {}
   }
 
-  function updateDraftBadge() {
+  function updateModeAndDraftUI() {
     const bar = document.getElementById("draftStatusBar");
     const quickBtn = document.getElementById("modeQuickBtn");
     const draftBtn = document.getElementById("modeDraftBtn");
+    const lockNote = document.getElementById("modeLockNote");
+    const discardBtn = document.getElementById("discardDraftBtn");
+
     quickBtn.classList.toggle("active", state.saveMode === "quick");
     draftBtn.classList.toggle("active", state.saveMode === "draft");
+
+    const locked = hasStartedWork();
+    quickBtn.disabled = locked && state.saveMode !== "quick";
+    draftBtn.disabled = locked && state.saveMode !== "draft";
+    lockNote.style.display = locked ? "block" : "none";
+    discardBtn.style.display = locked ? "inline-flex" : "none";
 
     if (state.saveMode === "draft") {
       const remainingMs = Math.max(0, state.expiresAt - Date.now());
@@ -288,10 +348,7 @@
     return new Promise((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => {
-        imageCache.set(src, img);
-        resolve(img);
-      };
+      img.onload = () => { imageCache.set(src, img); resolve(img); };
       img.onerror = () => resolve(null);
       img.src = src;
     });
@@ -319,9 +376,8 @@
           const c = document.createElement("canvas");
           c.width = width;
           c.height = height;
-          const ctx = c.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(c.toDataURL("image/jpeg", 0.84));
+          c.getContext("2d").drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL("image/jpeg", 0.85));
         };
         img.src = reader.result;
       };
@@ -329,9 +385,38 @@
     });
   }
 
-  function drawCoverImage(ctx, img, x, y, w, h, radius = 12) {
+  function applyFrameClip(ctx, x, y, w, h, frameStyle) {
+    if (frameStyle === "arch") {
+      const archR = Math.min(w / 2, h * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + archR);
+      ctx.arc(x + w / 2, y + archR, w / 2, Math.PI, 0, false);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      return;
+    }
+    if (frameStyle === "editorial") {
+      const cut = Math.min(w, h) * 0.09;
+      ctx.beginPath();
+      ctx.moveTo(x + cut, y);
+      ctx.lineTo(x + w - cut, y);
+      ctx.lineTo(x + w, y + cut);
+      ctx.lineTo(x + w, y + h - cut);
+      ctx.lineTo(x + w - cut, y + h);
+      ctx.lineTo(x + cut, y + h);
+      ctx.lineTo(x, y + h - cut);
+      ctx.lineTo(x, y + cut);
+      ctx.closePath();
+      return;
+    }
+    const rad = frameStyle === "polaroid" ? 4 : 18;
+    roundRectPath(ctx, x, y, w, h, rad);
+  }
+
+  function drawCoverImage(ctx, img, slotObj, x, y, w, h, frameStyle, accentColor) {
     ctx.save();
-    roundRectPath(ctx, x, y, w, h, radius);
+    applyFrameClip(ctx, x, y, w, h, frameStyle);
     ctx.clip();
 
     if (!img) {
@@ -346,22 +431,40 @@
       return;
     }
 
+    const panX = slotObj && typeof slotObj.panX === "number" ? slotObj.panX : 0.5;
+    const panY = slotObj && typeof slotObj.panY === "number" ? slotObj.panY : 0.5;
+    const zoom = slotObj && typeof slotObj.zoom === "number" ? Math.max(1, slotObj.zoom) : 1;
+
     const ir = img.width / img.height;
     const br = w / h;
-    let dw, dh, dx, dy;
+    let baseW, baseH;
     if (ir > br) {
-      dh = h;
-      dw = h * ir;
-      dx = x - (dw - w) / 2;
-      dy = y;
+      baseH = h;
+      baseW = h * ir;
     } else {
-      dw = w;
-      dh = w / ir;
-      dx = x;
-      dy = y - (dh - h) / 2;
+      baseW = w;
+      baseH = w / ir;
     }
+    const dw = baseW * zoom;
+    const dh = baseH * zoom;
+    const maxOverflowX = Math.max(0, dw - w);
+    const maxOverflowY = Math.max(0, dh - h);
+    const dx = x - maxOverflowX * panX;
+    const dy = y - maxOverflowY * panY;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, dx, dy, dw, dh);
     ctx.restore();
+
+    if (frameStyle === "arch" || frameStyle === "editorial") {
+      ctx.save();
+      applyFrameClip(ctx, x, y, w, h, frameStyle);
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -423,102 +526,99 @@
     ctx.fillStyle = tpl.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle decorative frame
+    // Decorative outer border
     if (tpl.borderStyle === "double") {
       ctx.strokeStyle = tpl.accent;
       ctx.lineWidth = 6;
-      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeRect(22, 22, W - 44, H - 44);
       ctx.lineWidth = 2;
-      ctx.strokeRect(38, 38, W - 76, H - 76);
+      ctx.strokeRect(36, 36, W - 72, H - 72);
     } else if (tpl.borderStyle === "botanical") {
       ctx.strokeStyle = tpl.accent;
       ctx.lineWidth = 4;
-      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.strokeRect(26, 26, W - 52, H - 52);
     }
 
-    // Load month photos + BRO logo
     const slotCount = mData.layout === 4 ? 4 : 1;
-    const imgs = await Promise.all(
-      Array.from({ length: slotCount }, (_, i) => loadImage(mData.photos[i]))
-    );
-    if (!broLogoImg) {
-      broLogoImg = await loadImage("Assets/Brand_logo.png");
-    }
+    const normalizedSlots = Array.from({ length: slotCount }, (_, i) => normalizeSlot(mData.photos[i]));
+    const imgs = await Promise.all(normalizedSlots.map(s => loadImage(s ? s.src : null)));
+    if (!broLogoImg) broLogoImg = await loadImage("Assets/Brand_logo.png");
 
-    // Layout coordinates (Lock-screen keeps top ~24% calm for phone clock)
-    const padX = isWallpaper ? 64 : 74;
+    const padX = isWallpaper ? 58 : 72;
     const contentW = W - padX * 2;
-    const topStart = isWallpaper ? 410 : 74;
+    const topClockOffset = (isWallpaper && state.extraClockSpace) ? 200 : 0;
 
     if (isWallpaper) {
-      // Subtle top brand/title above lock-screen clock zone
+      const titleY = 92 + topClockOffset;
       ctx.fillStyle = tpl.headerText;
-      ctx.font = "700 28px Georgia, serif";
+      ctx.font = "700 34px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText(state.title || "2027 Memories", W / 2, 100);
+      ctx.fillText(state.title || DEFAULT_TITLE, W / 2, titleY);
     } else {
       ctx.fillStyle = tpl.headerText;
-      ctx.font = "700 34px Georgia, serif";
+      ctx.font = "700 36px Georgia, serif";
       ctx.textAlign = "left";
-      ctx.fillText(state.title || "2027 Memories", padX, 112);
+      ctx.fillText(state.title || DEFAULT_TITLE, padX, 108);
 
-      ctx.font = "700 34px Georgia, serif";
+      ctx.font = "700 36px Georgia, serif";
       ctx.textAlign = "right";
-      ctx.fillText(`${MONTHS[monthIndex]} ${YEAR}`, W - padX, 112);
+      ctx.fillText(`${MONTHS[monthIndex]} ${YEAR}`, W - padX, 108);
     }
 
-    // Photo Container
-    const photoY = isWallpaper ? topStart : 148;
-    const photoH = isWallpaper ? 610 : 620;
+    // Photo Box (tighter top spacing—no huge empty gap!)
+    const photoY = isWallpaper ? (132 + topClockOffset) : 144;
+    const photoH = isWallpaper ? (state.extraClockSpace ? 610 : 715) : 610;
+    lastPhotoBox = { x: padX, y: photoY, w: contentW, h: photoH, count: slotCount };
 
-    if (tpl.borderStyle === "polaroid") {
+    if (state.frameStyle === "polaroid") {
       ctx.save();
       ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0,0,0,0.14)";
-      ctx.shadowBlur = 18;
-      ctx.fillRect(padX - 14, photoY - 14, contentW + 28, photoH + 54);
+      ctx.shadowColor = "rgba(0,0,0,0.16)";
+      ctx.shadowBlur = 20;
+      ctx.fillRect(padX - 12, photoY - 12, contentW + 24, photoH + 40);
       ctx.restore();
     }
 
     if (slotCount === 1) {
-      drawCoverImage(ctx, imgs[0], padX, photoY, contentW, photoH, tpl.borderStyle === "polaroid" ? 4 : 18);
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, contentW, photoH, state.frameStyle, tpl.accent);
     } else {
       const gap = 14;
       const cellW = (contentW - gap) / 2;
       const cellH = (photoH - gap) / 2;
-      drawCoverImage(ctx, imgs[0], padX, photoY, cellW, cellH, 12);
-      drawCoverImage(ctx, imgs[1], padX + cellW + gap, photoY, cellW, cellH, 12);
-      drawCoverImage(ctx, imgs[2], padX, photoY + cellH + gap, cellW, cellH, 12);
-      drawCoverImage(ctx, imgs[3], padX + cellW + gap, photoY + cellH + gap, cellW, cellH, 12);
+      drawCoverImage(ctx, imgs[0], normalizedSlots[0], padX, photoY, cellW, cellH, state.frameStyle, tpl.accent);
+      drawCoverImage(ctx, imgs[1], normalizedSlots[1], padX + cellW + gap, photoY, cellW, cellH, state.frameStyle, tpl.accent);
+      drawCoverImage(ctx, imgs[2], normalizedSlots[2], padX, photoY + cellH + gap, cellW, cellH, state.frameStyle, tpl.accent);
+      drawCoverImage(ctx, imgs[3], normalizedSlots[3], padX + cellW + gap, photoY + cellH + gap, cellW, cellH, state.frameStyle, tpl.accent);
     }
 
-    // Month Banner & Caption
-    const cardY = photoY + photoH + (tpl.borderStyle === "polaroid" ? 56 : 26);
-    const cardH = H - cardY - (isWallpaper ? 120 : 100);
+    // Calendar Card
+    const footerReserve = isWallpaper ? 128 : 114;
+    const cardY = photoY + photoH + (state.frameStyle === "polaroid" ? 42 : 24);
+    const cardH = H - cardY - footerReserve;
 
     ctx.save();
     ctx.fillStyle = tpl.cardBg;
     roundRectPath(ctx, padX, cardY, contentW, cardH, 20);
     ctx.fill();
     ctx.strokeStyle = tpl.accent;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
 
-    const innerX = padX + 28;
-    const innerW = contentW - 56;
-    let curY = cardY + 52;
+    const innerX = padX + 26;
+    const innerW = contentW - 52;
+    let curY = cardY + 50;
 
     if (isWallpaper) {
-      ctx.fillStyle = tpl.headerText === "#f6df98" && !tpl.darkWallpaper ? tpl.ink : (tpl.darkWallpaper ? tpl.headerText : tpl.headerText);
-      ctx.font = "700 36px Georgia, serif";
+      ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.headerText;
+      ctx.font = "700 38px Georgia, serif";
       ctx.textAlign = "left";
       ctx.fillText(`${MONTHS[monthIndex]} ${YEAR}`, innerX, curY);
       if (mData.caption) {
         ctx.fillStyle = tpl.muted;
-        ctx.font = "italic 22px Georgia, serif";
+        ctx.font = "italic 23px Georgia, serif";
         ctx.textAlign = "right";
-        ctx.fillText(mData.caption.slice(0, 36), innerX + innerW, curY);
+        ctx.fillText(mData.caption.slice(0, 34), innerX + innerW, curY);
       }
       curY += 38;
     } else if (mData.caption) {
@@ -533,7 +633,7 @@
 
     // Weekday Header
     const colW = innerW / 7;
-    ctx.font = "700 20px system-ui, sans-serif";
+    ctx.font = "700 22px system-ui, sans-serif";
     ctx.textAlign = "center";
     DAYS_HEADER.forEach((dLabel, idx) => {
       ctx.fillStyle = idx === 0 ? tpl.sunday : idx === 6 ? tpl.saturday : tpl.muted;
@@ -541,11 +641,10 @@
     });
     curY += 16;
 
-    // Calendar Grid
     const firstDay = new Date(YEAR, monthIndex, 1).getDay();
     const daysInMonth = new Date(YEAR, monthIndex + 1, 0).getDate();
     const rows = Math.ceil((firstDay + daysInMonth) / 7);
-    const legendReserve = 165;
+    const legendReserve = 195;
     const gridH = cardY + cardH - legendReserve - curY;
     const rowH = Math.max(58, Math.floor(gridH / rows));
     const eventsMap = getEventsForMonth(monthIndex);
@@ -560,7 +659,17 @@
       const hasHoliday = dayEvents.some(e => e.kind === "holiday");
       const customEvent = dayEvents.find(e => e.kind === "custom");
 
-      if (hasHoliday || customEvent) {
+      if (customEvent) {
+        // Distinct prominent background + border for Personalized Dates to Remember
+        ctx.save();
+        ctx.fillStyle = tpl.specialBg;
+        roundRectPath(ctx, cx + 4, cy + 4, colW - 8, rowH - 8, 12);
+        ctx.fill();
+        ctx.strokeStyle = tpl.specialBorder;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      } else if (hasHoliday) {
         ctx.save();
         ctx.fillStyle = tpl.holidayBg;
         roundRectPath(ctx, cx + 4, cy + 4, colW - 8, rowH - 8, 10);
@@ -569,23 +678,22 @@
       }
 
       ctx.fillStyle = c === 0 ? tpl.sunday : c === 6 ? tpl.saturday : tpl.ink;
-      ctx.font = "700 28px system-ui, sans-serif";
+      ctx.font = "700 30px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(String(day), cx + colW / 2, cy + rowH * 0.52);
+      ctx.fillText(String(day), cx + colW / 2, cy + rowH * 0.54);
 
-      // Event marker dots / mini emoji under date number
       if (dayEvents.length) {
-        ctx.font = "600 15px system-ui, sans-serif";
+        ctx.font = "700 17px system-ui, sans-serif";
         const marker = dayEvents.map(e => e.badge).slice(0, 2).join(" ");
         ctx.fillStyle = customEvent ? customEvent.color : tpl.accent;
-        ctx.fillText(marker, cx + colW / 2, cy + rowH * 0.82);
+        ctx.fillText(marker, cx + colW / 2, cy + rowH * 0.85);
       }
     }
 
-    // Legend: Dates to Remember & Official Holidays for this month
+    // Legend: Larger, Clearly Legible Holidays & Personal Dates
     const legendY = cardY + cardH - legendReserve + 22;
-    ctx.strokeStyle = "rgba(125,135,128,0.22)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(125,135,128,0.28)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(innerX, legendY - 14);
     ctx.lineTo(innerX + innerW, legendY - 14);
@@ -594,42 +702,68 @@
     const legendEntries = [];
     Object.keys(eventsMap).map(Number).sort((a, b) => a - b).forEach(d => {
       eventsMap[d].forEach(ev => {
-        legendEntries.push(`${SHORT_MONTHS[monthIndex]} ${d}: ${ev.badge} ${ev.label}`);
+        legendEntries.push({
+          text: `${SHORT_MONTHS[monthIndex]} ${d}: ${ev.badge} ${ev.label}`,
+          isCustom: ev.kind === "custom",
+          color: ev.color
+        });
       });
     });
 
     ctx.textAlign = "left";
-    ctx.font = "600 17px system-ui, sans-serif";
-    ctx.fillStyle = tpl.ink;
-    const maxItems = 6;
+    const maxItems = 8;
     const colWidth = innerW / 2;
-    legendEntries.slice(0, maxItems).forEach((text, i) => {
-      const col = i < 3 ? 0 : 1;
-      const row = i % 3;
-      ctx.fillText(text.slice(0, 34), innerX + col * colWidth, legendY + row * 28 + 14);
+    const shown = legendEntries.slice(0, maxItems);
+    shown.forEach((entry, i) => {
+      const col = i < 4 ? 0 : 1;
+      const row = i % 4;
+      const lx = innerX + col * colWidth;
+      const ly = legendY + row * 36 + 18;
+
+      if (entry.isCustom) {
+        ctx.save();
+        ctx.fillStyle = tpl.specialBg;
+        roundRectPath(ctx, lx - 4, ly - 22, colWidth - 14, 30, 6);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.font = entry.isCustom ? "700 22px system-ui, sans-serif" : "600 21px system-ui, sans-serif";
+      ctx.fillStyle = entry.isCustom ? (tpl.darkWallpaper ? "#ffd4e4" : entry.color) : tpl.ink;
+      ctx.fillText(entry.text.slice(0, 32), lx + 2, ly);
     });
-    if (!legendEntries.length) {
+
+    if (!shown.length) {
       ctx.fillStyle = tpl.muted;
-      ctx.font = "italic 17px system-ui, sans-serif";
-      ctx.fillText("Add personal birthdays or anniversaries to highlight them here.", innerX, legendY + 20);
+      ctx.font = "italic 22px system-ui, sans-serif";
+      ctx.fillText("Add birthdays, anniversaries, or special dates to highlight them here.", innerX, legendY + 26);
     }
 
-    // Subtle moon-sighting note + Small BRO Logo in Bottom-Right Corner
-    const footerY = H - (isWallpaper ? 52 : 44);
-    ctx.fillStyle = tpl.darkWallpaper ? "rgba(255,255,255,0.62)" : "rgba(40,50,42,0.65)";
-    ctx.font = "500 15px system-ui, sans-serif";
+    // Bottom Footer: Left disclaimer, Centered "powered by mitrai.one", Clear Larger BRO Logo bottom-right
+    const footerTextColor = tpl.darkWallpaper ? "rgba(255,255,255,0.72)" : "rgba(35,45,38,0.78)";
+    ctx.fillStyle = footerTextColor;
+    ctx.font = "500 16px system-ui, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("*Lunar holidays subject to moon sighting · bezawadaruchuluoriginals.in", padX, footerY);
+    ctx.fillText("*Lunar dates subject to moon sighting", padX, H - 62);
+
+    ctx.font = "700 20px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.ink;
+    ctx.fillText("powered by mitrai.one", W / 2, H - 30);
 
     if (broLogoImg) {
-      const logoSize = isWallpaper ? 72 : 66;
+      const logoSize = isWallpaper ? 96 : 88;
       const lx = W - padX - logoSize;
-      const ly = H - (isWallpaper ? 98 : 84);
+      const ly = H - logoSize - 18;
       ctx.save();
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2 + 4, 0, Math.PI * 2);
+      ctx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2 + 5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = tpl.accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(broLogoImg, lx, ly, logoSize, logoSize);
       ctx.restore();
     }
@@ -652,6 +786,12 @@
     `).join("");
   }
 
+  function renderFrameButtons() {
+    document.querySelectorAll("#frameStyleGrid .frame-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-frame") === state.frameStyle);
+    });
+  }
+
   function renderMonthPills() {
     const wrap = document.getElementById("monthPills");
     wrap.innerHTML = SHORT_MONTHS.map((m, idx) => {
@@ -662,9 +802,35 @@
     document.getElementById("galleryMonthRef").textContent = `${MONTHS[state.activeMonth]} ${YEAR}`;
   }
 
+  function renderPhotoAdjuster() {
+    const m = state.months[state.activeMonth];
+    const slotCount = m.layout === 4 ? 4 : 1;
+    if (state.activeSlot >= slotCount) state.activeSlot = 0;
+    const slotObj = normalizeSlot(m.photos[state.activeSlot]);
+    const box = document.getElementById("photoAdjustBox");
+
+    if (!slotObj) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "grid";
+    document.getElementById("adjustSlotLabel").textContent = String(state.activeSlot + 1);
+    const px = Math.round(slotObj.panX * 100);
+    const py = Math.round(slotObj.panY * 100);
+    const zm = Math.round(slotObj.zoom * 100);
+    document.getElementById("panXRange").value = px;
+    document.getElementById("panYRange").value = py;
+    document.getElementById("zoomRange").value = zm;
+    document.getElementById("panXVal").textContent = px + "%";
+    document.getElementById("panYVal").textContent = py + "%";
+    document.getElementById("zoomVal").textContent = (zm / 100).toFixed(1) + "x";
+  }
+
   function renderPhotoSlots() {
     const m = state.months[state.activeMonth];
     const count = m.layout === 4 ? 4 : 1;
+    if (state.activeSlot >= count) state.activeSlot = 0;
     document.getElementById("layout1Btn").classList.toggle("active", count === 1);
     document.getElementById("layout4Btn").classList.toggle("active", count === 4);
     document.getElementById("monthCaptionInput").value = m.caption || "";
@@ -672,20 +838,25 @@
     const container = document.getElementById("photoSlotsContainer");
     container.className = "photo-slots" + (count === 4 ? " grid-4" : "");
     container.innerHTML = Array.from({ length: count }, (_, idx) => {
-      const src = m.photos[idx];
+      const slotObj = normalizeSlot(m.photos[idx]);
+      const src = slotObj ? slotObj.src : "";
+      const isSelected = idx === state.activeSlot && Boolean(src);
       return `
-        <div class="photo-slot">
+        <div class="photo-slot ${isSelected ? "selected-slot" : ""}" data-select-slot="${idx}">
           ${src ? `<img src="${src}" alt="Slot ${idx + 1}">` : `<span style="font-size:12.5px;color:#556059;">Photo ${count === 4 ? idx + 1 : ""}</span>`}
           <div class="slot-actions">
             <label class="btn-soft" style="padding:5px 10px;min-height:30px;font-size:12px;display:inline-flex;align-items:center;">
               ${src ? "Change" : "Upload"}
               <input type="file" accept="image/*" data-slot="${idx}" style="display:none;">
             </label>
-            ${src ? `<button type="button" class="btn-soft" data-clear-slot="${idx}" style="padding:5px 10px;min-height:30px;font-size:12px;color:#b42318;">Remove</button>` : ""}
+            ${src ? `<button type="button" class="btn-soft" data-adjust-slot="${idx}" style="padding:5px 9px;min-height:30px;font-size:12px;">Move</button>` : ""}
+            ${src ? `<button type="button" class="btn-soft" data-clear-slot="${idx}" style="padding:5px 9px;min-height:30px;font-size:12px;color:#b42318;">Remove</button>` : ""}
           </div>
         </div>
       `;
     }).join("");
+
+    renderPhotoAdjuster();
   }
 
   function renderCustomDates() {
@@ -715,7 +886,15 @@
     return Boolean(localStorage.getItem(TOKEN_KEY));
   }
 
-  function requireLoginThen(fn) {
+  function checkExportGate(fn) {
+    const respCheck = document.getElementById("contentResponsibilityCheck");
+    const status = document.getElementById("exportStatusMsg");
+    if (respCheck && !respCheck.checked) {
+      status.style.color = "#b42318";
+      status.textContent = "Please check the User Content Responsibility confirmation above before exporting.";
+      return;
+    }
+    status.style.color = "var(--color-primary)";
     if (isLoggedIn()) {
       fn();
       return;
@@ -856,7 +1035,6 @@
       const offscreen = document.createElement("canvas");
       await renderMonthToCanvas(offscreen, state.activeMonth, "wallpaper");
 
-      // Compress under 45 KB WebP/JPEG for Google Sheets cell limit
       const thumb = document.createElement("canvas");
       thumb.width = 432;
       thumb.height = 768;
@@ -922,43 +1100,125 @@
     }
   }
 
+  // ---------------- DIRECT CANVAS PHOTO DRAG ----------------
+
+  function bindCanvasDrag() {
+    const canvas = document.getElementById("previewCanvas");
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let startPanX = 0.5;
+    let startPanY = 0.5;
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!lastPhotoBox) return;
+      const pt = getCanvasPoint(e);
+      if (pt.x < lastPhotoBox.x || pt.x > lastPhotoBox.x + lastPhotoBox.w || pt.y < lastPhotoBox.y || pt.y > lastPhotoBox.y + lastPhotoBox.h) {
+        return;
+      }
+      if (lastPhotoBox.count === 4) {
+        const col = pt.x > lastPhotoBox.x + lastPhotoBox.w / 2 ? 1 : 0;
+        const row = pt.y > lastPhotoBox.y + lastPhotoBox.h / 2 ? 1 : 0;
+        state.activeSlot = row * 2 + col;
+      } else {
+        state.activeSlot = 0;
+      }
+      const slotObj = normalizeSlot(state.months[state.activeMonth].photos[state.activeSlot]);
+      if (!slotObj) return;
+      dragging = true;
+      startX = pt.x;
+      startY = pt.y;
+      startPanX = slotObj.panX;
+      startPanY = slotObj.panY;
+      canvas.setPointerCapture(e.pointerId);
+      renderPhotoSlots();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const slotObj = normalizeSlot(state.months[state.activeMonth].photos[state.activeSlot]);
+      if (!slotObj) return;
+      const pt = getCanvasPoint(e);
+      const dx = (pt.x - startX) / 260;
+      const dy = (pt.y - startY) / 260;
+      slotObj.panX = Math.max(0, Math.min(1, startPanX - dx));
+      slotObj.panY = Math.max(0, Math.min(1, startPanY - dy));
+      state.months[state.activeMonth].photos[state.activeSlot] = slotObj;
+      renderPhotoAdjuster();
+      renderPreview();
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      saveDraftToIdb();
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+  }
+
   // ---------------- EVENT BINDINGS ----------------
 
   function bindEvents() {
     document.getElementById("modeQuickBtn").addEventListener("click", async () => {
+      if (hasStartedWork() && state.saveMode !== "quick") return;
       state.saveMode = "quick";
       await clearDraftFromIdb();
-      updateDraftBadge();
+      updateModeAndDraftUI();
     });
 
     document.getElementById("modeDraftBtn").addEventListener("click", async () => {
+      if (hasStartedWork() && state.saveMode !== "draft") return;
       state.saveMode = "draft";
       state.createdAt = Date.now();
       state.expiresAt = state.createdAt + DRAFT_TTL_MS;
       await saveDraftToIdb();
-      updateDraftBadge();
+      updateModeAndDraftUI();
     });
 
     document.getElementById("discardDraftBtn").addEventListener("click", async () => {
+      const ok = confirm("Delete your current calendar & start fresh? This will clear all uploaded photos and custom dates on this device.");
+      if (!ok) return;
       await clearDraftFromIdb();
       state.saveMode = "quick";
-      state.months = Array.from({ length: 12 }, () => ({ layout: 1, photos: [null, null, null, null], caption: "" }));
+      state.title = DEFAULT_TITLE;
+      state.months = makeEmptyMonths();
       state.customDates = [];
+      state.activeSlot = 0;
+      document.getElementById("calendarTitleInput").value = DEFAULT_TITLE;
       renderMonthPills();
       renderPhotoSlots();
       renderCustomDates();
-      updateDraftBadge();
+      updateModeAndDraftUI();
       renderPreview();
     });
 
     document.getElementById("calendarTitleInput").addEventListener("input", (e) => {
       state.title = e.target.value;
+      updateModeAndDraftUI();
       saveDraftToIdb();
       renderPreview();
     });
 
     document.getElementById("includeHolidaysToggle").addEventListener("change", (e) => {
       state.includeHolidays = e.target.checked;
+      saveDraftToIdb();
+      renderPreview();
+    });
+
+    document.getElementById("extraClockSpaceToggle").addEventListener("change", (e) => {
+      state.extraClockSpace = e.target.checked;
       saveDraftToIdb();
       renderPreview();
     });
@@ -972,10 +1232,20 @@
       renderPreview();
     });
 
+    document.getElementById("frameStyleGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-frame]");
+      if (!btn) return;
+      state.frameStyle = btn.getAttribute("data-frame");
+      renderFrameButtons();
+      saveDraftToIdb();
+      renderPreview();
+    });
+
     document.getElementById("monthPills").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-m]");
       if (!btn) return;
       state.activeMonth = Number(btn.getAttribute("data-m"));
+      state.activeSlot = 0;
       renderMonthPills();
       renderPhotoSlots();
       renderPreview();
@@ -983,6 +1253,7 @@
 
     document.getElementById("layout1Btn").addEventListener("click", () => {
       state.months[state.activeMonth].layout = 1;
+      state.activeSlot = 0;
       renderPhotoSlots();
       saveDraftToIdb();
       renderPreview();
@@ -997,6 +1268,7 @@
 
     document.getElementById("monthCaptionInput").addEventListener("input", (e) => {
       state.months[state.activeMonth].caption = e.target.value;
+      updateModeAndDraftUI();
       saveDraftToIdb();
       renderPreview();
     });
@@ -1006,9 +1278,12 @@
       if (slot === null || !e.target.files || !e.target.files[0]) return;
       try {
         const dataUrl = await downscalePhotoFile(e.target.files[0]);
-        state.months[state.activeMonth].photos[Number(slot)] = dataUrl;
+        const idx = Number(slot);
+        state.months[state.activeMonth].photos[idx] = { src: dataUrl, panX: 0.5, panY: 0.5, zoom: 1 };
+        state.activeSlot = idx;
         renderMonthPills();
         renderPhotoSlots();
+        updateModeAndDraftUI();
         await saveDraftToIdb();
         renderPreview();
       } catch (err) {
@@ -1018,11 +1293,45 @@
 
     document.getElementById("photoSlotsContainer").addEventListener("click", async (e) => {
       const clearIdx = e.target.getAttribute("data-clear-slot");
-      if (clearIdx === null) return;
-      state.months[state.activeMonth].photos[Number(clearIdx)] = null;
-      renderMonthPills();
-      renderPhotoSlots();
-      await saveDraftToIdb();
+      const adjustIdx = e.target.getAttribute("data-adjust-slot");
+      if (clearIdx !== null) {
+        state.months[state.activeMonth].photos[Number(clearIdx)] = null;
+        renderMonthPills();
+        renderPhotoSlots();
+        updateModeAndDraftUI();
+        await saveDraftToIdb();
+        renderPreview();
+      } else if (adjustIdx !== null) {
+        state.activeSlot = Number(adjustIdx);
+        renderPhotoSlots();
+      }
+    });
+
+    function onAdjustSlider() {
+      const slotObj = normalizeSlot(state.months[state.activeMonth].photos[state.activeSlot]);
+      if (!slotObj) return;
+      slotObj.panX = Number(document.getElementById("panXRange").value) / 100;
+      slotObj.panY = Number(document.getElementById("panYRange").value) / 100;
+      slotObj.zoom = Number(document.getElementById("zoomRange").value) / 100;
+      state.months[state.activeMonth].photos[state.activeSlot] = slotObj;
+      renderPhotoAdjuster();
+      saveDraftToIdb();
+      renderPreview();
+    }
+
+    document.getElementById("panXRange").addEventListener("input", onAdjustSlider);
+    document.getElementById("panYRange").addEventListener("input", onAdjustSlider);
+    document.getElementById("zoomRange").addEventListener("input", onAdjustSlider);
+
+    document.getElementById("resetPhotoPosBtn").addEventListener("click", () => {
+      const slotObj = normalizeSlot(state.months[state.activeMonth].photos[state.activeSlot]);
+      if (!slotObj) return;
+      slotObj.panX = 0.5;
+      slotObj.panY = 0.5;
+      slotObj.zoom = 1;
+      state.months[state.activeMonth].photos[state.activeSlot] = slotObj;
+      renderPhotoAdjuster();
+      saveDraftToIdb();
       renderPreview();
     });
 
@@ -1039,6 +1348,7 @@
       state.customDates.push({ id: "cd_" + Date.now(), month, day, name, type });
       document.getElementById("customDateName").value = "";
       renderCustomDates();
+      updateModeAndDraftUI();
       await saveDraftToIdb();
       renderPreview();
     });
@@ -1048,6 +1358,7 @@
       if (!id) return;
       state.customDates = state.customDates.filter(d => d.id !== id);
       renderCustomDates();
+      updateModeAndDraftUI();
       await saveDraftToIdb();
       renderPreview();
     });
@@ -1056,7 +1367,6 @@
       state.viewMode = "wallpaper";
       document.getElementById("viewWallpaperBtn").classList.add("active");
       document.getElementById("viewPrintableBtn").classList.remove("active");
-      document.getElementById("previewSizeHint").textContent = "Lock-screen safe framing";
       renderPreview();
     });
 
@@ -1064,20 +1374,18 @@
       state.viewMode = "printable";
       document.getElementById("viewPrintableBtn").classList.add("active");
       document.getElementById("viewWallpaperBtn").classList.remove("active");
-      document.getElementById("previewSizeHint").textContent = "A4 Portrait printable page";
       renderPreview();
     });
 
-    document.getElementById("dlCurrentPngBtn").addEventListener("click", () => requireLoginThen(exportCurrentPng));
-    document.getElementById("dlAllWallpapersBtn").addEventListener("click", () => requireLoginThen(exportAllWallpapersZip));
-    document.getElementById("dlPdfBtn").addEventListener("click", () => requireLoginThen(exportFullPdf));
+    document.getElementById("dlCurrentPngBtn").addEventListener("click", () => checkExportGate(exportCurrentPng));
+    document.getElementById("dlAllWallpapersBtn").addEventListener("click", () => checkExportGate(exportAllWallpapersZip));
+    document.getElementById("dlPdfBtn").addEventListener("click", () => checkExportGate(exportFullPdf));
 
     document.getElementById("galleryConsentCheck").addEventListener("change", (e) => {
       document.getElementById("submitGalleryBtn").style.display = e.target.checked ? "inline-flex" : "none";
     });
-    document.getElementById("submitGalleryBtn").addEventListener("click", () => requireLoginThen(submitGalleryCard));
+    document.getElementById("submitGalleryBtn").addEventListener("click", () => checkExportGate(submitGalleryCard));
 
-    // Auth Modal Controls
     document.getElementById("closeCalAuthBtn").addEventListener("click", () => {
       document.getElementById("calAuthModal").style.display = "none";
     });
@@ -1167,8 +1475,10 @@
       }
     });
 
+    bindCanvasDrag();
+
     window.addEventListener("beforeunload", (e) => {
-      if (state.saveMode === "quick" && (state.months.some(m => m.photos.some(Boolean)) || state.customDates.length > 0)) {
+      if (state.saveMode === "quick" && hasStartedWork()) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -1182,8 +1492,10 @@
     await loadDraftFromIdb();
     document.getElementById("calendarTitleInput").value = state.title;
     document.getElementById("includeHolidaysToggle").checked = state.includeHolidays;
-    updateDraftBadge();
+    document.getElementById("extraClockSpaceToggle").checked = state.extraClockSpace;
+    updateModeAndDraftUI();
     renderTemplates();
+    renderFrameButtons();
     renderMonthPills();
     renderPhotoSlots();
     renderCustomDates();
