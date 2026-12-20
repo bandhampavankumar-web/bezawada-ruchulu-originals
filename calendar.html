@@ -55,8 +55,17 @@
       align-items: start;
     }
 
+    .editor-col {
+      display: flex;
+      flex-direction: column;
+    }
+
     @media (max-width: 960px) {
       .studio-shell { grid-template-columns: 1fr; }
+      .sec-mode { order: 1; }
+      .sec-dates { order: 2; }
+      .sec-template { order: 3; }
+      .sec-photos { order: 4; }
     }
 
     .panel-card {
@@ -558,12 +567,12 @@
   </section>
 
   <main class="studio-shell">
-    <!-- LEFT EDITOR COLUMN -->
-    <div>
-      <!-- 1. Save Mode -->
-      <section class="panel-card">
+    <!-- LEFT EDITOR COLUMN (Desktop: 1 Mode -> 2 Template -> 3 Photos -> 4 Dates | Mobile: 1 Mode -> 2 Dates -> 3 Template -> 4 Photos) -->
+    <div class="editor-col">
+      <!-- Save Mode -->
+      <section class="panel-card sec-mode">
         <div class="panel-title">
-          <span>1. Choose Your Workspace Mode</span>
+          <span><span data-step="mode">1</span>. Choose Your Workspace Mode</span>
           <button type="button" id="discardDraftBtn" class="btn-soft" style="padding:4px 10px;min-height:28px;font-size:11.5px;color:#b42318;display:none;">Delete Draft &amp; Start New</button>
         </div>
         <div class="mode-grid">
@@ -584,41 +593,9 @@
         </div>
       </section>
 
-      <!-- 2. Personal Dates to Remember -->
-      <section class="panel-card">
-        <div class="panel-title">2. Your Dates to Remember</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div>
-            <label class="f-label" for="customDateName">Person / Event Name</label>
-            <input id="customDateName" class="f-input" type="text" maxlength="32" placeholder="e.g. Amma / Rahul &amp; Priya">
-          </div>
-          <div>
-            <label class="f-label" for="customDateType">Wishes Type</label>
-            <select id="customDateType" class="f-select">
-              <option value="birthday">🎂 Birthday</option>
-              <option value="wedding">💍 Wedding Anniversary</option>
-              <option value="memorial">🕯️ Death Anniversary</option>
-              <option value="important">⭐ Simply Important Date</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
-          <div>
-            <label class="f-label" for="customDateMonth">Month</label>
-            <select id="customDateMonth" class="f-select"></select>
-          </div>
-          <div>
-            <label class="f-label" for="customDateDay">Day</label>
-            <input id="customDateDay" class="f-input" type="number" min="1" max="31" value="1">
-          </div>
-          <button type="button" id="addCustomDateBtn" class="btn-bro" style="min-height:38px;padding:8px 14px;">+ Add</button>
-        </div>
-        <div id="customDatesList" class="dates-list"></div>
-      </section>
-
-      <!-- 3. Template & Calendar Settings -->
-      <section class="panel-card">
-        <div class="panel-title">3. Template &amp; Holidays</div>
+      <!-- Template & Calendar Settings -->
+      <section class="panel-card sec-template">
+        <div class="panel-title"><span><span data-step="template">2</span>. Template &amp; Holidays</span></div>
         <div style="margin-bottom: 12px;">
           <label class="f-label" for="calendarTitleInput">Calendar Header / Family Title</label>
           <input id="calendarTitleInput" class="f-input" type="text" maxlength="40" value="Our 2027 Memories">
@@ -639,10 +616,10 @@
         </div>
       </section>
 
-      <!-- 4. Month & Photos -->
-      <section class="panel-card">
+      <!-- Month & Photos -->
+      <section class="panel-card sec-photos">
         <div class="panel-title">
-          <span>4. Month Photos (<span id="activeMonthLabel">January 2027</span>)</span>
+          <span><span data-step="photos">3</span>. Month Photos (<span id="activeMonthLabel">January 2027</span>)</span>
           <div style="display:flex;gap:6px;">
             <button type="button" class="p-tab active" id="layout1Btn" style="padding:4px 10px;font-size:11.5px;">1 Photo</button>
             <button type="button" class="p-tab" id="layout4Btn" style="padding:4px 10px;font-size:11.5px;">4 Photos</button>
@@ -723,17 +700,48 @@
           </div>
         </div>
       </section>
+
+      <!-- Personal Dates to Remember -->
+      <section class="panel-card sec-dates">
+        <div class="panel-title"><span><span data-step="dates">4</span>. Your Dates to Remember</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label class="f-label" for="customDateName">Person / Event Name</label>
+            <input id="customDateName" class="f-input" type="text" maxlength="32" placeholder="e.g. Amma / Rahul &amp; Priya">
+          </div>
+          <div>
+            <label class="f-label" for="customDateType">Wishes Type</label>
+            <select id="customDateType" class="f-select">
+              <option value="birthday">🎂 Birthday</option>
+              <option value="wedding">💍 Wedding Anniversary</option>
+              <option value="memorial">🕯️ Death Anniversary</option>
+              <option value="important">⭐ Simply Important Date</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:end;">
+          <div>
+            <label class="f-label" for="customDateMonth">Month</label>
+            <select id="customDateMonth" class="f-select"></select>
+          </div>
+          <div>
+            <label class="f-label" for="customDateDay">Day</label>
+            <input id="customDateDay" class="f-input" type="number" min="1" max="31" value="1">
+          </div>
+          <button type="button" id="addCustomDateBtn" class="btn-bro" style="min-height:38px;padding:8px 14px;">+ Add</button>
+        </div>
+        <div id="customDatesList" class="dates-list"></div>
+      </section>
     </div>
 
     <!-- RIGHT LIVE PREVIEW & EXPORT COLUMN -->
     <div class="preview-sticky">
       <section class="panel-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <div class="preview-tabs" style="margin-bottom:0;">
             <button type="button" class="p-tab active" id="viewWallpaperBtn">📱 Mobile Wallpaper (9:16)</button>
             <button type="button" class="p-tab" id="viewPrintableBtn">📄 Printable Sheet (A4)</button>
           </div>
-          <span style="font-size:12px;color:#556059;" id="previewSizeHint">Drag photo to reposition</span>
         </div>
 
         <div class="canvas-stage">
@@ -752,6 +760,16 @@
           </label>
         </div>
 
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#3f4d43;cursor:pointer;line-height:1.45;">
+            <input type="checkbox" id="galleryConsentCheck" style="margin-top:2px;">
+            <span>Optional: Feature 1 sample card of <strong id="galleryMonthRef">January 2027</strong> (with my first name) in BRO's Inspiration Gallery. I can request removal anytime.</span>
+          </label>
+          <div>
+            <button type="button" id="submitGalleryBtn" class="btn-soft" style="display:none;">Share Sample Card to Gallery</button>
+          </div>
+        </div>
+
         <div id="exportStatusMsg" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--color-primary);"></div>
 
         <div class="export-bar">
@@ -760,18 +778,11 @@
           <button type="button" id="dlPdfBtn" class="btn-bro btn-gold">📄 Full 2027 Calendar (PDF)</button>
         </div>
 
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #ebefeb;display:flex;flex-direction:column;gap:10px;">
-          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#3f4d43;cursor:pointer;line-height:1.45;">
-            <input type="checkbox" id="galleryConsentCheck" style="margin-top:2px;">
-            <span>Optional: Feature 1 sample card of <strong id="galleryMonthRef">January 2027</strong> (with my first name) in BRO's Inspiration Gallery. I can request removal anytime.</span>
-          </label>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <button type="button" id="submitGalleryBtn" class="btn-soft" style="display:none;">Share Sample Card to Gallery</button>
-            <a id="waShareBtn" class="btn-soft" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"
-              href="https://wa.me/?text=Create%20your%20own%20free%202027%20Photo%20Calendar%20%26%20Mobile%20Wallpapers%20on%20Bezawada%20Ruchulu%20Originals%3A%20https%3A%2F%2Fwww.bezawadaruchuluoriginals.in%2Fcalendar.html">
-              💬 Share With Friends on WhatsApp
-            </a>
-          </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #ebefeb;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <a id="waShareBtn" class="btn-soft" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"
+            href="https://wa.me/?text=Create%20your%20own%20free%202027%20Photo%20Calendar%20%26%20Mobile%20Wallpapers%20on%20Bezawada%20Ruchulu%20Originals%3A%20https%3A%2F%2Fwww.bezawadaruchuluoriginals.in%2Fcalendar.html">
+            💬 Share With Friends on WhatsApp
+          </a>
         </div>
       </section>
     </div>

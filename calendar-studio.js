@@ -62,6 +62,7 @@
       bg: "#0e3924",
       cardBg: "#f9f6ec",
       headerText: "#f6df98",
+      cardTitleColor: "#0e3924",
       accent: "#d4a843",
       ink: "#16241c",
       muted: "#546359",
@@ -712,7 +713,7 @@
     let curY = cardY + 50;
 
     if (isWallpaper) {
-      ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.headerText;
+      ctx.fillStyle = tpl.cardTitleColor || tpl.headerText;
       ctx.font = "700 38px Georgia, serif";
       ctx.textAlign = "left";
       ctx.fillText(`${MONTHS[monthIndex]} ${YEAR}`, innerX, curY);
@@ -1632,6 +1633,17 @@
     });
   }
 
+  function updateResponsiveStepNumbers() {
+    const isMobile = window.matchMedia("(max-width: 960px)").matches;
+    const nums = isMobile
+      ? { mode: "1", dates: "2", template: "3", photos: "4" }
+      : { mode: "1", template: "2", photos: "3", dates: "4" };
+    Object.entries(nums).forEach(([key, val]) => {
+      const el = document.querySelector(`[data-step="${key}"]`);
+      if (el) el.textContent = val;
+    });
+  }
+
   // ---------------- BOOT ----------------
 
   (async function boot() {
@@ -1641,6 +1653,8 @@
     document.getElementById("includeHolidaysToggle").checked = state.includeHolidays;
     document.getElementById("extraClockSpaceToggle").checked = state.extraClockSpace;
     updateModeAndDraftUI();
+    updateResponsiveStepNumbers();
+    window.addEventListener("resize", updateResponsiveStepNumbers);
     renderTemplates();
     renderMonthPills();
     renderPhotoSlots();
