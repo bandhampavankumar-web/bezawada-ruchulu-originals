@@ -1260,6 +1260,29 @@
     }
   }
 
+  async function copyTextSafe(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function shareToInstagramStory() {
     const status = document.getElementById("exportStatusMsg");
     const btn = document.getElementById("igShareBtn");
@@ -1268,10 +1291,6 @@
 
     const caption = "Made my custom 2027 Photo Calendar ✨ Create yours free at https://www.bezawadaruchuluoriginals.in/calendar.html · @bezawadaruchulu.originals #BezawadaRuchuluOriginals";
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(caption).catch(() => {});
-      }
-
       const offscreen = document.createElement("canvas");
       await renderMonthToCanvas(offscreen, state.activeMonth, "wallpaper", { storyTag: true });
       const blob = await new Promise(res => offscreen.toBlob(res, "image/png"));
@@ -1280,26 +1299,41 @@
       const fileName = `BRO_2027_${SHORT_MONTHS[state.activeMonth]}_IG_Story.png`;
       const file = new File([blob], fileName, { type: "image/png" });
 
+      let sharedNatively = false;
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: `${MONTHS[state.activeMonth]} 2027 · Bezawada Ruchulu Originals`,
-          text: caption
-        });
-        status.textContent = "Shared! Caption copied — tag @bezawadaruchulu.originals on your Story!";
+        try {
+          await navigator.share({
+            files: [file],
+            title: `${MONTHS[state.activeMonth]} 2027 · Bezawada Ruchulu Originals`,
+            text: caption
+          });
+          sharedNatively = true;
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") {
+            status.textContent = "Instagram share cancelled.";
+            return;
+          }
+          // Fall back cleanly if platform/user-agent blocks Web Share or transient gesture expires
+          sharedNatively = false;
+        }
+      }
+
+      const copied = await copyTextSafe(caption);
+      if (sharedNatively) {
+        status.textContent = copied
+          ? "Shared! Caption copied — tag @bezawadaruchulu.originals on your Story!"
+          : "Shared! Remember to tag @bezawadaruchulu.originals on your Story!";
         logExportMetadata("instagram_story");
       } else {
         triggerBlobDownload(blob, fileName);
-        status.textContent = "Story card downloaded & @bezawadaruchulu.originals caption copied! Upload it to your Instagram Story and paste.";
+        status.textContent = copied
+          ? "Story image downloaded & @bezawadaruchulu.originals caption copied! Upload it to your Instagram Story and paste."
+          : "Story image downloaded! Upload it to your Instagram Story and tag @bezawadaruchulu.originals.";
         logExportMetadata("instagram_story_download");
         window.open("https://www.instagram.com/bezawadaruchulu.originals/", "_blank", "noopener");
       }
     } catch (err) {
-      if (err && err.name === "AbortError") {
-        status.textContent = "Instagram share cancelled.";
-      } else {
-        status.textContent = (err && err.message) || "Could not prepare Instagram Story share.";
-      }
+      status.textContent = (err && err.message) || "Could not prepare Instagram Story share.";
     } finally {
       btn.disabled = false;
     }
