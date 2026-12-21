@@ -587,7 +587,7 @@
     return map;
   }
 
-  async function renderMonthToCanvas(canvas, monthIndex, mode) {
+  async function renderMonthToCanvas(canvas, monthIndex, mode, opts) {
     const tpl = getTemplate();
     const mData = state.months[monthIndex];
     const isWallpaper = mode === "wallpaper";
@@ -902,11 +902,27 @@
 
     // Bottom Footer strictly inside decorative borders (y <= H - 52, clearing H - 36 inner border)
     const footerTextColor = tpl.darkWallpaper ? "rgba(255,255,255,0.78)" : "rgba(35,45,38,0.82)";
-    if (state.includeHolidays && monthIndex === 2) {
+    const showLunar = state.includeHolidays && monthIndex === 2;
+    const showStoryTag = Boolean(opts && opts.storyTag);
+
+    if (showLunar && showStoryTag) {
+      ctx.fillStyle = footerTextColor;
+      ctx.font = "500 15px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("*Lunar date subject to moon sighting", padX, H - 84);
+      ctx.font = "600 15px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Created with @bezawadaruchulu.originals", W - padX, H - 84);
+    } else if (showLunar) {
       ctx.fillStyle = footerTextColor;
       ctx.font = "500 15px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("*Lunar date subject to moon sighting", W / 2, H - 84);
+    } else if (showStoryTag) {
+      ctx.fillStyle = footerTextColor;
+      ctx.font = "600 16px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Created free with @bezawadaruchulu.originals  \u00b7  bezawadaruchuluoriginals.in", W / 2, H - 84);
     }
 
     ctx.font = "700 19px system-ui, sans-serif";
@@ -1239,6 +1255,51 @@
       logExportMetadata("full_pdf");
     } catch (err) {
       status.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function shareToInstagramStory() {
+    const status = document.getElementById("exportStatusMsg");
+    const btn = document.getElementById("igShareBtn");
+    btn.disabled = true;
+    status.textContent = "Preparing 9:16 Instagram Story card...";
+
+    const caption = "Made my custom 2027 Photo Calendar ✨ Create yours free at https://www.bezawadaruchuluoriginals.in/calendar.html · @bezawadaruchulu.originals #BezawadaRuchuluOriginals";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(caption).catch(() => {});
+      }
+
+      const offscreen = document.createElement("canvas");
+      await renderMonthToCanvas(offscreen, state.activeMonth, "wallpaper", { storyTag: true });
+      const blob = await new Promise(res => offscreen.toBlob(res, "image/png"));
+      if (!blob) throw new Error("Could not generate Story image.");
+
+      const fileName = `BRO_2027_${SHORT_MONTHS[state.activeMonth]}_IG_Story.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `${MONTHS[state.activeMonth]} 2027 · Bezawada Ruchulu Originals`,
+          text: caption
+        });
+        status.textContent = "Shared! Caption copied — tag @bezawadaruchulu.originals on your Story!";
+        logExportMetadata("instagram_story");
+      } else {
+        triggerBlobDownload(blob, fileName);
+        status.textContent = "Story card downloaded & @bezawadaruchulu.originals caption copied! Upload it to your Instagram Story and paste.";
+        logExportMetadata("instagram_story_download");
+        window.open("https://www.instagram.com/bezawadaruchulu.originals/", "_blank", "noopener");
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        status.textContent = "Instagram share cancelled.";
+      } else {
+        status.textContent = (err && err.message) || "Could not prepare Instagram Story share.";
+      }
     } finally {
       btn.disabled = false;
     }
@@ -1623,6 +1684,7 @@
     document.getElementById("dlCurrentPngBtn").addEventListener("click", () => checkExportGate(exportCurrentPng));
     document.getElementById("dlAllWallpapersBtn").addEventListener("click", () => checkExportGate(exportAllWallpapersZip));
     document.getElementById("dlPdfBtn").addEventListener("click", () => checkExportGate(exportFullPdf));
+    document.getElementById("igShareBtn").addEventListener("click", () => checkExportGate(shareToInstagramStory));
 
     document.getElementById("galleryConsentCheck").addEventListener("change", (e) => {
       document.getElementById("submitGalleryBtn").style.display = e.target.checked ? "inline-flex" : "none";
