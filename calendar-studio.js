@@ -887,25 +887,33 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    const stepX = 430;
-    const stepY = 250;
-    const span = Math.max(W, H) * 1.1;
+    const stepX = 520;
+    const stepY = 290;
+    const span = Math.max(W, H) * 1.15;
 
     for (let y = -span; y <= span; y += stepY) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-span, y + 48);
+      ctx.lineTo(span, y + 48);
+      ctx.stroke();
+
       for (let x = -span; x <= span; x += stepX) {
         const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
         const px = x + offsetX;
 
-        ctx.font = "800 22px system-ui, sans-serif";
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.strokeText("PREVIEW ONLY · SIGN IN FREE", px, y - 12);
-        ctx.fillText("PREVIEW ONLY · SIGN IN FREE", px, y - 12);
+        ctx.font = "800 34px system-ui, sans-serif";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(10, 24, 16, 0.48)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+        ctx.strokeText("PREVIEW ONLY · SIGN IN FREE", px, y - 16);
+        ctx.fillText("PREVIEW ONLY · SIGN IN FREE", px, y - 16);
 
-        ctx.font = "700 16px system-ui, sans-serif";
-        ctx.strokeText("bezawadaruchuluoriginals.in", px, y + 14);
-        ctx.fillText("bezawadaruchuluoriginals.in", px, y + 14);
+        ctx.font = "700 22px system-ui, sans-serif";
+        ctx.lineWidth = 4;
+        ctx.strokeText("bezawadaruchuluoriginals.in", px, y + 18);
+        ctx.fillText("bezawadaruchuluoriginals.in", px, y + 18);
       }
     }
     ctx.restore();
