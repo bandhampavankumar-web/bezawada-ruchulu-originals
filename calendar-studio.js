@@ -144,6 +144,7 @@
       specialBg: "#3d2230",
       specialBorder: "#f085ad",
       darkWallpaper: true,
+      darkCard: true,
       borderStyle: "minimal"
     },
     {
@@ -163,6 +164,44 @@
       specialBorder: "#c23b75",
       darkWallpaper: false,
       borderStyle: "polaroid"
+    },
+    {
+      id: "christmas_festive",
+      name: "Christmas Joy (Holly & Pine)",
+      swatch: "linear-gradient(135deg,#8b1a23,#174a2e)",
+      bg: "#7a1620",
+      cardBg: "#fffdf9",
+      headerText: "#fce9b2",
+      cardTitleColor: "#174a2e",
+      accent: "#d4a843",
+      ink: "#1b2620",
+      muted: "#5e6862",
+      sunday: "#b42318",
+      saturday: "#174a2e",
+      holidayBg: "#e7f3ec",
+      specialBg: "#fde6ea",
+      specialBorder: "#b42318",
+      darkWallpaper: true,
+      borderStyle: "double"
+    },
+    {
+      id: "sankranti_harvest",
+      name: "Sankranti Harvest (Marigold)",
+      swatch: "linear-gradient(135deg,#f6b93b,#1f6f43)",
+      bg: "#fff4d9",
+      cardBg: "#ffffff",
+      headerText: "#1b5e38",
+      cardTitleColor: "#b84b14",
+      accent: "#e08b1b",
+      ink: "#23211a",
+      muted: "#6b5f4e",
+      sunday: "#b42318",
+      saturday: "#1b5e38",
+      holidayBg: "#fff0cc",
+      specialBg: "#e6f5ec",
+      specialBorder: "#1b5e38",
+      darkWallpaper: false,
+      borderStyle: "double"
     }
   ];
 
@@ -833,7 +872,7 @@
         ctx.restore();
       }
       ctx.font = entry.isCustom ? "700 21px system-ui, sans-serif" : "600 20px system-ui, sans-serif";
-      ctx.fillStyle = entry.isCustom ? (tpl.darkWallpaper ? "#ffd4e4" : entry.color) : tpl.ink;
+      ctx.fillStyle = entry.isCustom ? (tpl.darkCard ? "#ffd4e4" : entry.color) : tpl.ink;
       ctx.fillText(entry.text.slice(0, 29), lx + 2, ly);
     });
 
@@ -887,33 +926,26 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    const stepX = 520;
-    const stepY = 290;
+    const stepX = 560;
+    const stepY = 340;
     const span = Math.max(W, H) * 1.15;
 
     for (let y = -span; y <= span; y += stepY) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-span, y + 48);
-      ctx.lineTo(span, y + 48);
-      ctx.stroke();
-
       for (let x = -span; x <= span; x += stepX) {
         const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
         const px = x + offsetX;
 
-        ctx.font = "800 34px system-ui, sans-serif";
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "rgba(10, 24, 16, 0.48)";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-        ctx.strokeText("PREVIEW ONLY · SIGN IN FREE", px, y - 16);
-        ctx.fillText("PREVIEW ONLY · SIGN IN FREE", px, y - 16);
+        ctx.font = "700 28px system-ui, sans-serif";
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(15, 25, 18, 0.18)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+        ctx.strokeText("PREVIEW · SIGN IN FREE", px, y - 13);
+        ctx.fillText("PREVIEW · SIGN IN FREE", px, y - 13);
 
-        ctx.font = "700 22px system-ui, sans-serif";
-        ctx.lineWidth = 4;
-        ctx.strokeText("bezawadaruchuluoriginals.in", px, y + 18);
-        ctx.fillText("bezawadaruchuluoriginals.in", px, y + 18);
+        ctx.font = "600 18px system-ui, sans-serif";
+        ctx.lineWidth = 2;
+        ctx.strokeText("bezawadaruchuluoriginals.in", px, y + 14);
+        ctx.fillText("bezawadaruchuluoriginals.in", px, y + 14);
       }
     }
     ctx.restore();
