@@ -874,9 +874,50 @@
     ctx.textAlign = "center";
     ctx.fillStyle = tpl.darkWallpaper ? tpl.headerText : tpl.ink;
     ctx.fillText("Bezawada Ruchulu Originals  \u2022  Powered by mitrai.one", W / 2, H - 54);
+
+    if (!isLoggedIn()) {
+      drawPreviewWatermark(ctx, W, H);
+    }
+  }
+
+  function drawPreviewWatermark(ctx, W, H) {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate((-30 * Math.PI) / 180);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const stepX = 430;
+    const stepY = 250;
+    const span = Math.max(W, H) * 1.1;
+
+    for (let y = -span; y <= span; y += stepY) {
+      for (let x = -span; x <= span; x += stepX) {
+        const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
+        const px = x + offsetX;
+
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.strokeText("PREVIEW ONLY · SIGN IN FREE", px, y - 12);
+        ctx.fillText("PREVIEW ONLY · SIGN IN FREE", px, y - 12);
+
+        ctx.font = "700 16px system-ui, sans-serif";
+        ctx.strokeText("bezawadaruchuluoriginals.in", px, y + 14);
+        ctx.fillText("bezawadaruchuluoriginals.in", px, y + 14);
+      }
+    }
+    ctx.restore();
+  }
+
+  function updateWatermarkBanner() {
+    const banner = document.getElementById("previewWatermarkBanner");
+    if (banner) banner.style.display = isLoggedIn() ? "none" : "flex";
   }
 
   async function renderPreview() {
+    updateWatermarkBanner();
     const canvas = document.getElementById("previewCanvas");
     await renderMonthToCanvas(canvas, state.activeMonth, state.viewMode);
   }
@@ -1003,7 +1044,21 @@
   // ---------------- AUTH GATE & EXPORTS ----------------
 
   function isLoggedIn() {
-    return Boolean(localStorage.getItem(TOKEN_KEY));
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return false;
+    try {
+      const parts = token.split(".");
+      if (parts.length !== 3) return false;
+      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(b64));
+      if (payload && payload.exp && payload.exp * 1000 < Date.now()) {
+        localStorage.removeItem(TOKEN_KEY);
+        return false;
+      }
+      return Boolean(payload && payload.sub);
+    } catch (e) {
+      return false;
+    }
   }
 
   function checkExportGate(fn) {
@@ -1534,8 +1589,16 @@
     });
     document.getElementById("submitGalleryBtn").addEventListener("click", () => checkExportGate(submitGalleryCard));
 
+    document.getElementById("openUnlockModalBtn").addEventListener("click", () => {
+      pendingExportAction = null;
+      document.getElementById("calAuthMsg").textContent = "";
+      document.getElementById("calAuthModal").style.display = "flex";
+    });
     document.getElementById("closeCalAuthBtn").addEventListener("click", () => {
       document.getElementById("calAuthModal").style.display = "none";
+    });
+    document.getElementById("previewCanvas").addEventListener("contextmenu", (e) => {
+      if (!isLoggedIn()) e.preventDefault();
     });
     document.getElementById("closeIosModalBtn").addEventListener("click", () => {
       document.getElementById("iosSaveModal").style.display = "none";
@@ -1581,6 +1644,7 @@
         if (data.user) localStorage.setItem(PROFILE_KEY, JSON.stringify(data.user));
         if (typeof window.reloadAppNavMenu === "function") window.reloadAppNavMenu();
         document.getElementById("calAuthModal").style.display = "none";
+        renderPreview();
         if (typeof pendingExportAction === "function") {
           const fn = pendingExportAction;
           pendingExportAction = null;
@@ -1613,6 +1677,7 @@
         if (data.user) localStorage.setItem(PROFILE_KEY, JSON.stringify(data.user));
         if (typeof window.reloadAppNavMenu === "function") window.reloadAppNavMenu();
         document.getElementById("calAuthModal").style.display = "none";
+        renderPreview();
         if (typeof pendingExportAction === "function") {
           const fn = pendingExportAction;
           pendingExportAction = null;
@@ -1624,6 +1689,10 @@
     });
 
     bindCanvasDrag();
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === TOKEN_KEY || e.key === null) renderPreview();
+    });
 
     window.addEventListener("beforeunload", (e) => {
       if (state.saveMode === "quick" && hasStartedWork()) {
