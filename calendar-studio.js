@@ -1849,6 +1849,166 @@
     });
   }
 
+  // ---------------- INTERACTIVE GUIDED TOUR ----------------
+
+  const TOUR_STORAGE_KEY = "bro-cal-tour-done-v1";
+  let tourActive = false;
+  let tourIndex = 0;
+
+  function getTourSteps() {
+    const isMobile = window.matchMedia("(max-width: 960px)").matches;
+    const modeStep = {
+      selector: ".sec-mode .mode-grid",
+      title: "Choose How You Want to Save",
+      text: "Pick 'Quick Create' to finish in one go, or '5-Day Device Draft' to save privately on this browser for 5 days. Your photos stay 100% on your device."
+    };
+    const datesStep = {
+      selector: ".sec-dates",
+      title: "Add Your Special Dates to Remember",
+      text: "Add family birthdays, wedding anniversaries, or memorial dates. They appear prominently on the calendar grid and holiday list."
+    };
+    const templateStep = {
+      selector: ".sec-template",
+      title: "Customize Header, Theme & 2027 Holidays",
+      text: "Edit your calendar title, try all 8 festive color themes (Bengaluru Royal Gold, Sankranti, Christmas & more), and toggle Central & Karnataka 2027 holidays."
+    };
+    const styleStep = {
+      selector: ".sec-photos #canvasStyleGrid",
+      title: "Pick Months & Photo Collage Styles",
+      text: "Tap any month (Jan–Dec), choose 1 or 4 photos, and switch between Style 1 (Classic Grid), Style 2 (Side Polaroids), Style 3 (Bottom Strip), and Style 4 (Split)."
+    };
+    const uploadStep = {
+      selector: "#photoSlotsContainer",
+      title: "Upload & Frame Your Photos",
+      text: "Tap Upload on any photo slot. Once added, drag directly on the calendar preview or use the sliders to pan and zoom faces cleanly."
+    };
+    const previewStep = {
+      selector: ".preview-sticky .preview-tabs",
+      title: "Switch Mobile Wallpaper & Printable A4",
+      text: "Preview your 9:16 Phone Wallpaper or A4 Printable Sheet anytime. A light sample watermark appears until you sign in free to unlock HD files."
+    };
+    const consentStep = {
+      selector: ".responsibility-box",
+      title: "Confirm Rights & Optional Inspiration Gallery",
+      text: "Tick User Content Responsibility before downloading. You can also optionally submit one sample month card to feature in our Inspiration Gallery."
+    };
+    const exportStep = {
+      selector: ".export-bar",
+      title: "Download HD & Share Your Story",
+      text: "Sign in free once (20 sec) to remove the watermark and download PNG, all 12 Wallpapers (ZIP), Full 2027 PDF, or share your Story tagging @bezawadaruchulu.originals!"
+    };
+
+    return isMobile
+      ? [modeStep, datesStep, templateStep, styleStep, uploadStep, previewStep, consentStep, exportStep]
+      : [modeStep, templateStep, styleStep, uploadStep, datesStep, previewStep, consentStep, exportStep];
+  }
+
+  function positionTourStep() {
+    if (!tourActive) return;
+    const steps = getTourSteps();
+    const step = steps[tourIndex];
+    const target = step ? document.querySelector(step.selector) : null;
+    const backdrop = document.getElementById("calTourBackdrop");
+    const spotlight = document.getElementById("calTourSpotlight");
+    const tooltip = document.getElementById("calTourTooltip");
+    if (!target || !backdrop || !spotlight || !tooltip) return;
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const sTop = Math.max(8, r.top - pad);
+    const sLeft = Math.max(8, r.left - pad);
+    const sWidth = Math.min(window.innerWidth - 16, r.width + pad * 2);
+    const sHeight = Math.min(window.innerHeight - 16, r.height + pad * 2);
+
+    spotlight.style.top = sTop + "px";
+    spotlight.style.left = sLeft + "px";
+    spotlight.style.width = sWidth + "px";
+    spotlight.style.height = sHeight + "px";
+
+    tooltip.style.display = "block";
+    const tRect = tooltip.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    if (vw < 720) {
+      // Mobile: dock opposite the target so spotlight and tooltip never overlap
+      tooltip.style.left = Math.round((vw - tRect.width) / 2) + "px";
+      const targetCenterY = sTop + sHeight / 2;
+      if (targetCenterY < vh * 0.48) {
+        tooltip.style.top = Math.max(12, vh - tRect.height - 14) + "px";
+      } else {
+        tooltip.style.top = "14px";
+      }
+    } else {
+      // Desktop: prefer below, or above, or to the left if target is in right column
+      let top = sTop + sHeight + 14;
+      let left = sLeft;
+
+      if (sLeft > vw * 0.42 && sLeft - tRect.width - 20 > 12) {
+        left = sLeft - tRect.width - 18;
+        top = Math.max(16, Math.min(vh - tRect.height - 16, sTop));
+      } else if (top + tRect.height > vh - 12) {
+        top = Math.max(14, sTop - tRect.height - 14);
+      }
+
+      left = Math.max(14, Math.min(vw - tRect.width - 14, left));
+      top = Math.max(14, Math.min(vh - tRect.height - 14, top));
+      tooltip.style.top = Math.round(top) + "px";
+      tooltip.style.left = Math.round(left) + "px";
+    }
+  }
+
+  function showTourStep(idx) {
+    const steps = getTourSteps();
+    tourIndex = Math.max(0, Math.min(steps.length - 1, idx));
+    const step = steps[tourIndex];
+    const target = document.querySelector(step.selector);
+    if (!target) return;
+
+    document.getElementById("calTourStepBadge").textContent = `Step ${tourIndex + 1} of ${steps.length}`;
+    document.getElementById("calTourTitle").textContent = step.title;
+    document.getElementById("calTourText").textContent = step.text;
+    document.getElementById("calTourPrevBtn").style.display = tourIndex === 0 ? "none" : "inline-flex";
+    document.getElementById("calTourNextBtn").textContent = tourIndex === steps.length - 1 ? "Start Creating ✓" : "Next →";
+
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(positionTourStep, 220);
+  }
+
+  function startGuidedTour() {
+    tourActive = true;
+    document.getElementById("calTourBackdrop").style.display = "block";
+    document.getElementById("calTourSpotlight").style.display = "block";
+    showTourStep(0);
+  }
+
+  function endGuidedTour() {
+    tourActive = false;
+    try { localStorage.setItem(TOUR_STORAGE_KEY, "1"); } catch (e) {}
+    document.getElementById("calTourBackdrop").style.display = "none";
+    document.getElementById("calTourSpotlight").style.display = "none";
+    document.getElementById("calTourTooltip").style.display = "none";
+  }
+
+  function bindTourEvents() {
+    const startBtn = document.getElementById("startGuidedTourBtn");
+    if (startBtn) startBtn.addEventListener("click", startGuidedTour);
+    document.getElementById("calTourCloseBtn").addEventListener("click", endGuidedTour);
+    document.getElementById("calTourSkipBtn").addEventListener("click", endGuidedTour);
+    document.getElementById("calTourPrevBtn").addEventListener("click", () => showTourStep(tourIndex - 1));
+    document.getElementById("calTourNextBtn").addEventListener("click", () => {
+      const steps = getTourSteps();
+      if (tourIndex >= steps.length - 1) {
+        endGuidedTour();
+      } else {
+        showTourStep(tourIndex + 1);
+      }
+    });
+    window.addEventListener("scroll", () => { if (tourActive) positionTourStep(); }, { passive: true });
+    window.addEventListener("resize", () => { if (tourActive) positionTourStep(); });
+    window.addEventListener("keydown", (e) => { if (tourActive && e.key === "Escape") endGuidedTour(); });
+  }
+
   // ---------------- BOOT ----------------
 
   (async function boot() {
@@ -1865,7 +2025,14 @@
     renderPhotoSlots();
     renderCustomDates();
     bindEvents();
+    bindTourEvents();
     await renderPreview();
     loadPublicGallery();
+
+    let tourDone = false;
+    try { tourDone = Boolean(localStorage.getItem(TOUR_STORAGE_KEY)); } catch (e) {}
+    if (!tourDone && !hasStartedWork()) {
+      setTimeout(() => { if (!tourActive) startGuidedTour(); }, 700);
+    }
   })();
 })();

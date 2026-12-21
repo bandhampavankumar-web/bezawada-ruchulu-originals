@@ -529,6 +529,92 @@
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     }
+
+    .tour-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f6df98;
+      color: #0e3924;
+      border: 0;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+    }
+
+    .tour-trigger-btn:hover { transform: translateY(-1px); }
+
+    .cal-tour-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1399;
+      display: none;
+      background: transparent;
+    }
+
+    .cal-tour-spotlight {
+      position: fixed;
+      z-index: 1400;
+      pointer-events: none;
+      border-radius: 14px;
+      border: 3px solid #f6df98;
+      box-shadow: 0 0 0 9999px rgba(10, 26, 17, 0.72);
+      transition: top 0.28s ease, left 0.28s ease, width 0.28s ease, height 0.28s ease;
+      display: none;
+    }
+
+    .cal-tour-tooltip {
+      position: fixed;
+      z-index: 1410;
+      width: min(350px, calc(100vw - 24px));
+      background: #ffffff;
+      border: 2px solid #d4a843;
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+      display: none;
+      font-family: inherit;
+    }
+
+    .cal-tour-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .cal-tour-badge {
+      background: #eef6f0;
+      color: var(--color-primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cal-tour-tooltip h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: #0e3924;
+    }
+
+    .cal-tour-tooltip p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #3f4d43;
+    }
+
+    .cal-tour-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 
@@ -560,9 +646,12 @@
       Upload 1 or 4 photos per month, adjust photo framing, highlight your family's special dates, and download printable
       A4 pages &amp; phone wallpapers—with merged India Central &amp; Karnataka 2027 Holidays.
     </p>
-    <div class="privacy-pill">
-      <span>🔒</span>
-      <span><strong>100% Private on Your Device:</strong> Your photos and personal dates are never uploaded to our servers.</span>
+    <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div class="privacy-pill">
+        <span>🔒</span>
+        <span><strong>100% Private on Your Device:</strong> Your photos and personal dates are never uploaded to our servers.</span>
+      </div>
+      <button type="button" id="startGuidedTourBtn" class="tour-trigger-btn">🧭 Quick Guided Tour</button>
     </div>
   </section>
 
@@ -895,10 +984,29 @@
     </div>
   </div>
 
+  <!-- INTERACTIVE GUIDED TOUR OVERLAY -->
+  <div id="calTourBackdrop" class="cal-tour-backdrop"></div>
+  <div id="calTourSpotlight" class="cal-tour-spotlight" aria-hidden="true"></div>
+  <div id="calTourTooltip" class="cal-tour-tooltip" role="dialog" aria-modal="true" aria-labelledby="calTourTitle">
+    <div class="cal-tour-head">
+      <span id="calTourStepBadge" class="cal-tour-badge">Step 1 of 8</span>
+      <button type="button" id="calTourCloseBtn" aria-label="Close tour" style="border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:#556059;">&times;</button>
+    </div>
+    <h3 id="calTourTitle">Welcome to Calendar Studio</h3>
+    <p id="calTourText"></p>
+    <div class="cal-tour-actions">
+      <button type="button" id="calTourSkipBtn" class="btn-soft" style="padding:5px 10px;min-height:30px;font-size:12px;">Skip Tour</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="calTourPrevBtn" class="btn-soft" style="padding:5px 11px;min-height:30px;font-size:12px;">← Back</button>
+        <button type="button" id="calTourNextBtn" class="btn-bro" style="padding:5px 13px;min-height:30px;font-size:12px;">Next →</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="nav-menu.js"></script>
-  <script src="calendar-studio.js?v=20261221e"></script>
+  <script src="calendar-studio.js?v=20261221f"></script>
 </body>
 
 </html>
