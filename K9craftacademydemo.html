@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K9 Craft Academy · Multi-Role Portal Demo | Powered by mitrai.one</title>
+  <meta name="description" content="Interactive 3-role demonstration portal for K9 Craft Academy (Owner, Trainer, and Dog Parent views) built on the Mitrai multi-tenant architecture.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f1;
+      --ink: #17231e;
+      --muted: #5a6961;
+      --brand: #133c2e;
+      --brand-mid: #1f5c47;
+      --gold: #c98a2c;
+      --gold-soft: #fdf4e4;
+      --border: #dde4df;
+      --ok-bg: #e7f6ec;
+      --ok-ink: #146c37;
+      --warn-bg: #fff5df;
+      --warn-ink: #8a5600;
+      --info-bg: #e9f2fe;
+      --info-ink: #134e9c;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--brand);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 4px 20px rgba(10, 30, 22, 0.16);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d79a3b, #f6df98);
+      color: #133c2e;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    .mitrai-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fdf6dc;
+      text-decoration: none;
+    }
+
+    /* Demo Role Switcher Strip */
+    .role-banner {
+      background: linear-gradient(180deg, #194d3b 0%, #133c2e 100%);
+      color: #fff;
+      padding: 18px 20px 24px;
+    }
+
+    .role-banner-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .role-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .role-intro h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .role-intro p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .role-tabs { grid-template-columns: 1fr; }
+    }
+
+    .role-tab {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 13px 15px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .role-tab:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .role-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #f6df98;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .role-tab strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .role-tab span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.82;
+    }
+
+    .role-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    .role-tab.active .role-chip {
+      background: var(--gold-soft);
+      color: #7d520c;
+    }
+
+    /* Main Workspace */
+    .main-wrap {
+      max-width: 1240px;
+      margin: -10px auto 48px;
+      padding: 0 20px;
+    }
+
+    .session-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(19, 60, 46, 0.06);
+    }
+
+    .session-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .avatar-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .perm-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Cards & Grids */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--brand); margin-top: 4px; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 35, 25, 0.03);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font-size: 16.5px;
+      color: var(--brand);
+    }
+
+    /* Tables & Lists */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #edf1ee;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-info { background: var(--info-bg); color: var(--info-ink); }
+
+    /* Forms & Buttons */
+    .f-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #36453c;
+      margin-bottom: 4px;
+    }
+
+    .f-input, .f-select, .f-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cfd9d2;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .f-textarea { min-height: 70px; resize: vertical; }
+
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-mid); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--brand); border: 1px solid var(--border); }
+
+    /* Progress Bars */
+    .prog-row { margin-top: 8px; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .prog-track { height: 8px; background: #e8eeea; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #1f5c47, #c98a2c); border-radius: 999px; }
+
+    /* Dog Profile Cards */
+    .dog-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fbfcfb;
+      margin-bottom: 12px;
+    }
+
+    .dog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dog-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid #ecd5a8;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .cmd-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cmd-tag {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eef4f0;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .timeline-item {
+      border-left: 3px solid var(--gold);
+      padding: 8px 12px;
+      background: #fff;
+      border-radius: 0 10px 10px 0;
+      border-top: 1px solid #edf1ee;
+      border-right: 1px solid #edf1ee;
+      border-bottom: 1px solid #edf1ee;
+      margin-bottom: 10px;
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .litter-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--brand);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      z-index: 200;
+      display: none;
+    }
+
+    .demo-footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid #cfd9d2;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fafcfa;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge">🐾</div>
+        <div>
+          <h1 class="brand-title">K9 Craft Academy</h1>
+          <div class="brand-sub">Breeding, Puppy Placement &amp; Obedience Training Portal (Interactive Demo)</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="resetDemoBtn" class="btn btn-soft" style="padding:6px 12px;font-size:12px;">↺ Reset Sample Data</button>
+        <a href="https://www.mitrai.one/" target="_blank" rel="noopener" class="mitrai-pill">
+          ⚡ Built on <strong>mitrai.one</strong> Multi-Role Core
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="role-banner">
+    <div class="role-banner-inner">
+      <div class="role-intro">
+        <div>
+          <h2>Preview All 3 User Logins Live</h2>
+          <p>Switch roles below to see what each person logs into — changes made in Owner or Trainer tabs update the Dog Parent view instantly.</p>
+        </div>
+      </div>
+
+      <div class="role-tabs" role="tablist">
+        <button type="button" class="role-tab active" data-role="owner">
+          <div>
+            <strong>👑 1. Owner / Kennel Admin</strong>
+            <span>Login: rajesh@k9craftacademy.in</span>
+          </div>
+          <span class="role-chip">Full Access</span>
+        </button>
+
+        <button type="button" class="role-tab" data-role="trainer">
+          <div>
+            <strong>🎓 2. Lead Trainer</strong>
+            <span>Login: vikram@k9craftacademy.in</span>
+          </div>
+          <span class="role-chip">Assigned Dogs</span>
+        </button>
+
+        <button type="button" class="role-tab" data-role="parent">
+          <div>
+            <strong>🐾 3. Dog Parent</strong>
+            <span>Login: ananya.rao@gmail.com</span>
+          </div>
+          <span class="role-chip">My Dogs Only</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap">
+    <div class="session-bar">
+      <div class="session-user">
+        <div class="avatar-dot" id="sessionAvatar">R</div>
+        <div>
+          <strong id="sessionName">Rajesh Verma (Kennel Founder &amp; Owner)</strong>
+          <div style="font-size:12px;color:var(--muted);" id="sessionScopeText">Role: owner · Access to all litters, trainers, dogs, parents &amp; audit logs</div>
+        </div>
+      </div>
+      <span class="perm-note" id="sessionBadge">🔒 Server-Scoped Role Token Active (Simulated)</span>
+    </div>
+
+    <div id="roleViewMount"></div>
+  </main>
+
+  <footer class="demo-footer">
+    Interactive Concept Prototype for <strong>K9 Craft Academy</strong> · Powered by <a href="https://www.mitrai.one/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">mitrai.one</a> (Sample demo data runs locally in browser)
+  </footer>
+
+  <div id="demoToast" class="toast"></div>
+
+  <script>
+    (function () {
+      const ALL_COMMANDS = ["Sit", "Stay", "Heel", "Recall", "Crate", "Leave It", "Off-Leash"];
+
+      function makeInitialState() {
+        return {
+          activeRole: "owner",
+          selectedTrainerFilter: "Vikram Shetty",
+          selectedParentFilter: "Ananya Rao",
+          dogs: [
+            {
+              id: "dog_1",
+              name: "Bruno",
+              emoji: "🦮",
+              breed: "Golden Retriever",
+              age: "8 months",
+              program: "Basic & Intermediate Obedience (6 Wk)",
+              parentName: "Ananya Rao",
+              parentPhone: "+91 98450 11223",
+              trainerName: "Vikram Shetty",
+              progress: 78,
+              skills: ["Sit", "Stay", "Heel", "Recall"],
+              nextVaccine: "Rabies Annual Booster · Jan 14, 2027",
+              vaccineStatus: "due_soon",
+              dietNote: "2 cups kibble + boiled chicken & pumpkin AM/PM"
+            },
+            {
+              id: "dog_2",
+              name: "Rex",
+              emoji: "🐕‍🦺",
+              breed: "German Shepherd (Working Line)",
+              age: "14 months",
+              program: "Off-Leash & Guard Control (8 Wk)",
+              parentName: "Karthik Nair",
+              parentPhone: "+91 99001 44556",
+              trainerName: "Vikram Shetty",
+              progress: 86,
+              skills: ["Sit", "Stay", "Heel", "Leave It", "Off-Leash"],
+              nextVaccine: "DHPPi Booster · Feb 08, 2027",
+              vaccineStatus: "ok",
+              dietNote: "High-protein breed formula + joint supplement"
+            },
+            {
+              id: "dog_3",
+              name: "Milo",
+              emoji: "🐶",
+              breed: "Beagle",
+              age: "5 months",
+              program: "Puppy Foundation & Crate Training (4 Wk)",
+              parentName: "Ananya Rao",
+              parentPhone: "+91 98450 11223",
+              trainerName: "Meera Krishnan",
+              progress: 62,
+              skills: ["Sit", "Crate", "Recall"],
+              nextVaccine: "Puppy Booster #3 · Jan 09, 2027",
+              vaccineStatus: "due_soon",
+              dietNote: "Starter puppy kibble 3x daily + hydration check"
+            },
+            {
+              id: "dog_4",
+              name: "Bella",
+              emoji: "🐕",
+              breed: "Labrador Retriever",
+              age: "11 months",
+              program: "Leash Manners & Socialization",
+              parentName: "Rohan Kulkarni",
+              parentPhone: "+91 97312 88990",
+              trainerName: "Meera Krishnan",
+              progress: 71,
+              skills: ["Sit", "Stay", "Heel"],
+              nextVaccine: "All Core Vaccines Up to Date",
+              vaccineStatus: "ok",
+              dietNote: "Controlled portions · treats only during drill"
+            }
+          ],
+          litters: [
+            {
+              id: "lit_1",
+              breed: "Golden Retriever",
+              title: "Champion Sire · Sunny × Maya Litter",
+              age: "7 Weeks Old · First Vaccine + Deworming Done",
+              countAvailable: 3,
+              fee: "₹35,000",
+              status: "Available"
+            },
+            {
+              id: "lit_2",
+              breed: "German Shepherd",
+              title: "Working Line Litter · Titan × Zoya",
+              age: "9 Weeks Old · KCI Registered Papers Ready",
+              countAvailable: 1,
+              fee: "₹42,000",
+              status: "Last Puppy"
+            },
+            {
+              id: "lit_3",
+              breed: "Beagle (Tricolor)",
+              title: "Family Companion Litter · Cooper × Daisy",
+              age: "Due Jan 18, 2027 · Pre-Booking Open",
+              countAvailable: 4,
+              fee: "₹28,000",
+              status: "Waitlist"
+            }
+          ],
+          logs: [
+            {
+              id: "log_1",
+              dogId: "dog_1",
+              dogName: "Bruno",
+              trainerName: "Vikram Shetty",
+              date: "Today, 10:15 AM",
+              mood: "Energetic & Focused",
+              commands: ["Stay", "Recall"],
+              note: "Held a 45-second Stay even with another dog walking nearby. Smooth recall back to heel!",
+              videoRef: "Training Clip #18 (30s Reel)"
+            },
+            {
+              id: "log_2",
+              dogId: "dog_2",
+              dogName: "Rex",
+              trainerName: "Vikram Shetty",
+              date: "Today, 08:40 AM",
+              mood: "Alert & Calm",
+              commands: ["Heel", "Off-Leash"],
+              note: "Completed outdoor obstacle focus drill with zero leash pulling.",
+              videoRef: "Outdoor Heel Drill Clip"
+            },
+            {
+              id: "log_3",
+              dogId: "dog_3",
+              dogName: "Milo",
+              trainerName: "Meera Krishnan",
+              date: "Yesterday, 05:20 PM",
+              mood: "Playful",
+              commands: ["Crate", "Sit"],
+              note: "Settled quietly in crate within 2 minutes after evening play session.",
+              videoRef: ""
+            }
+          ],
+          requests: [
+            {
+              id: "req_1",
+              parentName: "Ananya Rao",
+              dogName: "Bruno",
+              type: "Weekend Parent Demo Visit",
+              date: "Sat, Jan 02 · 4:00 PM",
+              status: "Confirmed"
+            }
+          ],
+          auditTrail: [
+            "10:15 AM · Trainer Vikram posted training update for Bruno",
+            "09:05 AM · Owner Rajesh updated Golden Retriever litter availability",
+            "Yesterday · Parent Ananya booked Weekend Demo Visit for Bruno"
+          ]
+        };
+      }
+
+      let state = makeInitialState();
+
+      function esc(v) {
+        return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("demoToast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+      }
+
+      function updateSessionBanner() {
+        const avatar = document.getElementById("sessionAvatar");
+        const name = document.getElementById("sessionName");
+        const scope = document.getElementById("sessionScopeText");
+        const badge = document.getElementById("sessionBadge");
+
+        if (state.activeRole === "owner") {
+          avatar.textContent = "R";
+          name.textContent = "Rajesh Verma (Kennel Founder & Owner)";
+          scope.textContent = "Role: owner · Full visibility across all dogs, litters, trainers, parents & inquiries";
+          badge.textContent = "👑 Owner Scope: All Records Unlocked";
+        } else if (state.activeRole === "trainer") {
+          avatar.textContent = state.selectedTrainerFilter.charAt(0);
+          name.textContent = `${state.selectedTrainerFilter} (K9 Academy Trainer)`;
+          scope.textContent = `Role: trainer · Filtered to ONLY dogs assigned to ${state.selectedTrainerFilter}`;
+          badge.textContent = "🎓 Trainer Scope: Assigned Dogs Only";
+        } else {
+          avatar.textContent = state.selectedParentFilter.charAt(0);
+          name.textContent = `${state.selectedParentFilter} (Dog Parent)`;
+          scope.textContent = `Role: dog_parent · Private portal showing ONLY ${state.selectedParentFilter}'s enrolled dogs`;
+          badge.textContent = "🐾 Parent Scope: Personal Dogs Only";
+        }
+
+        document.querySelectorAll(".role-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-role") === state.activeRole);
+        });
+      }
+
+      function renderOwnerView() {
+        const dueVaccines = state.dogs.filter(d => d.vaccineStatus === "due_soon").length;
+        const avgProgress = Math.round(state.dogs.reduce((acc, d) => acc + d.progress, 0) / Math.max(1, state.dogs.length));
+
+        return `
+          <section class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Active Enrolled Dogs</div>
+              <div class="stat-val">${state.dogs.length}</div>
+              <div class="stat-sub">Across 2 certified trainers</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Available Puppies (Litters)</div>
+              <div class="stat-val">${state.litters.reduce((s, l) => s + (l.status === "Available" || l.status === "Last Puppy" ? l.countAvailable : 0), 0)}</div>
+              <div class="stat-sub">${state.litters.length} breeding litters tracked</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Vaccines Due Soon</div>
+              <div class="stat-val" style="color:var(--warn-ink);">${dueVaccines}</div>
+              <div class="stat-sub">Auto-flagged on Parent portals</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg. Training Readiness</div>
+              <div class="stat-val">${avgProgress}%</div>
+              <div class="stat-sub">${state.logs.length} total session logs</div>
+            </div>
+          </section>
+
+          <div class="two-col">
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>All Kennel Dogs &amp; Trainer Assignments</h3>
+                  <span class="pill pill-info">Owner Control</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Dog</th>
+                        <th>Dog Parent</th>
+                        <th>Assigned Trainer</th>
+                        <th>Progress</th>
+                        <th>Health / Vaccine</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${state.dogs.map(d => `
+                        <tr>
+                          <td>
+                            <strong>${d.emoji} ${esc(d.name)}</strong>
+                            <div style="font-size:11.5px;color:var(--muted);">${esc(d.breed)} · ${esc(d.age)}</div>
+                          </td>
+                          <td>
+                            <strong>${esc(d.parentName)}</strong>
+                            <div style="font-size:11.5px;color:var(--muted);">${esc(d.parentPhone)}</div>
+                          </td>
+                          <td>
+                            <select class="f-select" data-assign-dog="${esc(d.id)}" style="padding:5px 8px;font-size:12px;min-width:140px;">
+                              <option value="Vikram Shetty" ${d.trainerName === "Vikram Shetty" ? "selected" : ""}>Vikram Shetty</option>
+                              <option value="Meera Krishnan" ${d.trainerName === "Meera Krishnan" ? "selected" : ""}>Meera Krishnan</option>
+                            </select>
+                          </td>
+                          <td>
+                            <strong>${d.progress}%</strong>
+                            <div class="prog-track" style="width:86px;margin-top:4px;"><div class="prog-fill" style="width:${d.progress}%;"></div></div>
+                          </td>
+                          <td>
+                            <span class="pill ${d.vaccineStatus === "due_soon" ? "pill-warn" : "pill-ok"}">${d.vaccineStatus === "due_soon" ? "Due Soon" : "Up to Date"}</span>
+                          </td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h3>Add New Dog / Enrollment</h3>
+                  <span style="font-size:12px;color:var(--muted);">Appears immediately in Trainer &amp; Parent tabs</span>
+                </div>
+                <form id="ownerAddDogForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+                  <div>
+                    <label class="f-label">Dog Name *</label>
+                    <input class="f-input" id="newDogName" required placeholder="e.g. Simba">
+                  </div>
+                  <div>
+                    <label class="f-label">Breed *</label>
+                    <input class="f-input" id="newDogBreed" required placeholder="e.g. Shih Tzu">
+                  </div>
+                  <div>
+                    <label class="f-label">Dog Parent Name *</label>
+                    <select class="f-select" id="newDogParent">
+                      <option value="Ananya Rao">Ananya Rao</option>
+                      <option value="Karthik Nair">Karthik Nair</option>
+                      <option value="Rohan Kulkarni">Rohan Kulkarni</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="f-label">Assign Trainer *</label>
+                    <select class="f-select" id="newDogTrainer">
+                      <option value="Vikram Shetty">Vikram Shetty</option>
+                      <option value="Meera Krishnan">Meera Krishnan</option>
+                    </select>
+                  </div>
+                  <div style="grid-column:1 / -1;">
+                    <button type="submit" class="btn btn-primary">+ Enroll Dog &amp; Notify Roles</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>Breeding &amp; Puppy Litters</h3>
+                  <span class="pill pill-ok">Public Showcase Ready</span>
+                </div>
+                ${state.litters.map(l => `
+                  <div class="litter-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <strong>${esc(l.breed)}</strong>
+                      <span class="pill ${l.status === "Available" ? "pill-ok" : "pill-warn"}">${esc(l.status)}</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--brand);font-weight:600;margin-top:3px;">${esc(l.title)}</div>
+                    <div style="font-size:12px;color:var(--muted);margin:3px 0 8px;">${esc(l.age)} · Adoption Fee: <strong>${esc(l.fee)}</strong></div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                      <span style="font-size:12px;">Puppies Left: <strong>${l.countAvailable}</strong></span>
+                      <button type="button" class="btn btn-soft" data-cycle-litter="${esc(l.id)}" style="padding:4px 10px;font-size:11.5px;">Cycle Status</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h3>Parent Visit Requests &amp; Audit Log</h3>
+                </div>
+                ${state.requests.map(r => `
+                  <div style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;font-size:12.5px;">
+                    <strong>${esc(r.parentName)}</strong> · ${esc(r.dogName)}<br>
+                    <span style="color:var(--muted);">${esc(r.type)} (${esc(r.date)})</span>
+                  </div>
+                `).join("")}
+                <div style="border-top:1px solid #edf1ee;padding-top:10px;margin-top:10px;">
+                  <strong style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px;">RECENT SYSTEM AUDIT TRAIL</strong>
+                  ${state.auditTrail.slice(0, 5).map(a => `<div style="font-size:12px;padding:4px 0;color:#3f4d44;">• ${esc(a)}</div>`).join("")}
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTrainerView() {
+        const myDogs = state.dogs.filter(d => d.trainerName === state.selectedTrainerFilter);
+        const myLogs = state.logs.filter(l => myDogs.some(d => d.id === l.dogId));
+
+        return `
+          <section class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong style="font-size:14px;color:var(--brand);">Switch Active Trainer Account (Demo Scoping):</strong>
+              <div style="font-size:12px;color:var(--muted);">See how Trainer A only sees their assigned dogs, hiding Trainer B's dogs.</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn ${state.selectedTrainerFilter === "Vikram Shetty" ? "btn-primary" : "btn-soft"}" data-pick-trainer="Vikram Shetty">Vikram Shetty</button>
+              <button type="button" class="btn ${state.selectedTrainerFilter === "Meera Krishnan" ? "btn-primary" : "btn-soft"}" data-pick-trainer="Meera Krishnan">Meera Krishnan</button>
+            </div>
+          </section>
+
+          <div class="two-col">
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>My Assigned Dogs (${myDogs.length})</h3>
+                  <span class="pill pill-info">${esc(state.selectedTrainerFilter)}</span>
+                </div>
+                ${!myDogs.length ? '<p style="color:var(--muted);font-size:13px;">No dogs currently assigned to this trainer.</p>' : myDogs.map(d => `
+                  <div class="dog-card">
+                    <div class="dog-top">
+                      <div style="display:flex;gap:12px;align-items:center;">
+                        <div class="dog-avatar">${d.emoji}</div>
+                        <div>
+                          <strong style="font-size:15.5px;">${esc(d.name)}</strong>
+                          <span style="font-size:12px;color:var(--muted);"> · ${esc(d.breed)} (${esc(d.age)})</span>
+                          <div style="font-size:12px;color:var(--brand);margin-top:2px;">Parent: <strong>${esc(d.parentName)}</strong> · ${esc(d.program)}</div>
+                        </div>
+                      </div>
+                      <span class="pill pill-ok">${d.progress}% Mastered</span>
+                    </div>
+                    <div class="prog-row">
+                      <div class="prog-track"><div class="prog-fill" style="width:${d.progress}%;"></div></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:8px;"><strong>Feeding / Care Note:</strong> ${esc(d.dietNote)}</div>
+                    <div class="cmd-tags">
+                      ${d.skills.map(s => `<span class="cmd-tag">✓ ${esc(s)}</span>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h3>Recent Notes Logged for My Dogs</h3>
+                </div>
+                ${myLogs.map(l => `
+                  <div class="timeline-item">
+                    <div class="timeline-meta">
+                      <strong>${esc(l.dogName)} · Mood: ${esc(l.mood)}</strong>
+                      <span>${esc(l.date)}</span>
+                    </div>
+                    <div style="font-size:13px;line-height:1.45;">${esc(l.note)}</div>
+                    ${l.commands.length ? `<div class="cmd-tags">${l.commands.map(c => `<span class="cmd-tag">${esc(c)}</span>`).join("")}</div>` : ""}
+                  </div>
+                `).join("")}
+              </section>
+            </div>
+
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>Log Today's Training Session</h3>
+                  <span class="pill pill-warn">Updates Parent Live!</span>
+                </div>
+                ${!myDogs.length ? '<p style="font-size:13px;color:var(--muted);">Assign a dog from the Owner tab first.</p>' : `
+                  <form id="trainerLogForm" style="display:grid;gap:10px;">
+                    <div>
+                      <label class="f-label">Select Assigned Dog *</label>
+                      <select class="f-select" id="logDogId">
+                        ${myDogs.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.parentName)})</option>`).join("")}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="f-label">Dog Mood &amp; Appetite</label>
+                      <select class="f-select" id="logMood">
+                        <option value="Energetic & Focused">Energetic &amp; Focused</option>
+                        <option value="Calm & Responsive">Calm &amp; Responsive</option>
+                        <option value="Playful (Needs Focus)">Playful (Needs Focus)</option>
+                        <option value="Tired / Resting">Tired / Resting</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="f-label">Commands Practiced Today</label>
+                      <div class="check-row">
+                        ${ALL_COMMANDS.map(cmd => `
+                          <label class="check-pill">
+                            <input type="checkbox" name="logCmd" value="${esc(cmd)}" ${cmd === "Sit" || cmd === "Stay" ? "checked" : ""}>
+                            <span>${esc(cmd)}</span>
+                          </label>
+                        `).join("")}
+                      </div>
+                    </div>
+                    <div>
+                      <label class="f-label">Progress Note for Dog Parent *</label>
+                      <textarea class="f-textarea" id="logNote" required placeholder="e.g. Held Stay for 60s around distractions and ate full lunch cleanly!"></textarea>
+                    </div>
+                    <div>
+                      <label class="f-label">Training Clip / Photo Link (Optional)</label>
+                      <input class="f-input" id="logVideoRef" placeholder="e.g. YouTube / Drive clip link or milestone title">
+                    </div>
+                    <div>
+                      <label class="f-label">Advance Overall Readiness Score (+%)</label>
+                      <select class="f-select" id="logBoost">
+                        <option value="4">+4% Steady Progress</option>
+                        <option value="8">+8% Major Milestone!</option>
+                        <option value="0">+0% Practice Only</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post Session Update to Parent Portal</button>
+                  </form>
+                `}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderParentView() {
+        const myDogs = state.dogs.filter(d => d.parentName === state.selectedParentFilter);
+        const myDogIds = new Set(myDogs.map(d => d.id));
+        const myLogs = state.logs.filter(l => myDogIds.has(l.dogId));
+        const myRequests = state.requests.filter(r => r.parentName === state.selectedParentFilter);
+
+        return `
+          <section class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong style="font-size:14px;color:var(--brand);">Switch Dog Parent Account (Privacy Isolation Demo):</strong>
+              <div style="font-size:12px;color:var(--muted);">Notice each parent ONLY sees their own dog(s), vaccine schedule, and trainer notes.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn ${state.selectedParentFilter === "Ananya Rao" ? "btn-primary" : "btn-soft"}" data-pick-parent="Ananya Rao">Ananya Rao (2 Dogs)</button>
+              <button type="button" class="btn ${state.selectedParentFilter === "Karthik Nair" ? "btn-primary" : "btn-soft"}" data-pick-parent="Karthik Nair">Karthik Nair (1 Dog)</button>
+              <button type="button" class="btn ${state.selectedParentFilter === "Rohan Kulkarni" ? "btn-primary" : "btn-soft"}" data-pick-parent="Rohan Kulkarni">Rohan Kulkarni (1 Dog)</button>
+            </div>
+          </section>
+
+          <div class="two-col">
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>My Enrolled Dogs (${myDogs.length})</h3>
+                  <span class="pill pill-ok">Private Parent View</span>
+                </div>
+                ${myDogs.map(d => `
+                  <div class="dog-card">
+                    <div class="dog-top">
+                      <div style="display:flex;gap:12px;align-items:center;">
+                        <div class="dog-avatar">${d.emoji}</div>
+                        <div>
+                          <strong style="font-size:16px;">${esc(d.name)}</strong>
+                          <span style="font-size:12px;color:var(--muted);"> · ${esc(d.breed)} (${esc(d.age)})</span>
+                          <div style="font-size:12.5px;color:var(--brand);margin-top:2px;">Assigned Trainer: <strong>${esc(d.trainerName)}</strong></div>
+                        </div>
+                      </div>
+                      <span class="pill ${d.vaccineStatus === "due_soon" ? "pill-warn" : "pill-ok"}">${esc(d.nextVaccine)}</span>
+                    </div>
+
+                    <div class="prog-row">
+                      <div class="prog-meta">
+                        <span>${esc(d.program)}</span>
+                        <span>${d.progress}% Complete</span>
+                      </div>
+                      <div class="prog-track"><div class="prog-fill" style="width:${d.progress}%;"></div></div>
+                    </div>
+
+                    <div class="cmd-tags">
+                      ${d.skills.map(s => `<span class="cmd-tag">✓ ${esc(s)}</span>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h3>Live Training Timeline from Academy</h3>
+                  <span style="font-size:12px;color:var(--muted);">Synced live with Trainer tab</span>
+                </div>
+                ${!myLogs.length ? '<p style="font-size:13px;color:var(--muted);">No updates posted yet today.</p>' : myLogs.map(l => `
+                  <div class="timeline-item">
+                    <div class="timeline-meta">
+                      <strong>${esc(l.dogName)} · Trainer: ${esc(l.trainerName)}</strong>
+                      <span>${esc(l.date)}</span>
+                    </div>
+                    <div style="font-size:13.5px;line-height:1.5;color:var(--ink);">${esc(l.note)}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                      <div class="cmd-tags" style="margin-top:0;">
+                        <span class="pill pill-info">${esc(l.mood)}</span>
+                        ${l.commands.map(c => `<span class="cmd-tag">${esc(c)}</span>`).join("")}
+                      </div>
+                      ${l.videoRef ? `<span class="pill pill-warn">🎬 ${esc(l.videoRef)}</span>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </section>
+            </div>
+
+            <div>
+              <section class="card">
+                <div class="card-head">
+                  <h3>Book Visit / Boarding / Grooming</h3>
+                </div>
+                <form id="parentReqForm" style="display:grid;gap:10px;">
+                  <div>
+                    <label class="f-label">Dog</label>
+                    <select class="f-select" id="reqDogName">
+                      ${myDogs.map(d => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="f-label">Request Type</label>
+                    <select class="f-select" id="reqType">
+                      <option value="Weekend Parent Demo Visit">Weekend Parent Demo Visit</option>
+                      <option value="Boarding Slot Request">Boarding Slot Request</option>
+                      <option value="Vaccination / Vet Check">Vaccination / Vet Check</option>
+                      <option value="1-on-1 Handover Coaching">1-on-1 Handover Coaching</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="f-label">Preferred Date &amp; Time</label>
+                    <input class="f-input" id="reqDate" required placeholder="e.g. Sun, Jan 03 · 11:00 AM">
+                  </div>
+                  <button type="submit" class="btn btn-gold">Send Request to Kennel Owner</button>
+                </form>
+
+                ${myRequests.length ? `
+                  <div style="margin-top:14px;border-top:1px solid #edf1ee;padding-top:10px;">
+                    <strong style="font-size:12px;color:var(--muted);">YOUR RECENT REQUESTS</strong>
+                    ${myRequests.map(r => `
+                      <div style="font-size:12.5px;padding:6px 0;display:flex;justify-content:space-between;gap:8px;">
+                        <span><strong>${esc(r.dogName)}</strong>: ${esc(r.type)} (${esc(r.date)})</span>
+                        <span class="pill pill-ok">${esc(r.status)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCurrentRole() {
+        updateSessionBanner();
+        const mount = document.getElementById("roleViewMount");
+        if (state.activeRole === "owner") {
+          mount.innerHTML = renderOwnerView();
+        } else if (state.activeRole === "trainer") {
+          mount.innerHTML = renderTrainerView();
+        } else {
+          mount.innerHTML = renderParentView();
+        }
+        bindDynamicEvents();
+      }
+
+      function bindDynamicEvents() {
+        document.querySelectorAll("[data-assign-dog]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const dogId = sel.getAttribute("data-assign-dog");
+            const dog = state.dogs.find(d => d.id === dogId);
+            if (!dog) return;
+            dog.trainerName = sel.value;
+            state.auditTrail.unshift(`Just now · Owner assigned ${dog.name} to ${dog.trainerName}`);
+            showToast(`${dog.name} reassigned to ${dog.trainerName}! Check the Trainer tab.`);
+          });
+        });
+
+        document.querySelectorAll("[data-cycle-litter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const l = state.litters.find(x => x.id === btn.getAttribute("data-cycle-litter"));
+            if (!l) return;
+            const order = ["Available", "Last Puppy", "Waitlist", "All Reserved"];
+            l.status = order[(order.indexOf(l.status) + 1) % order.length];
+            state.auditTrail.unshift(`Just now · Litter "${l.breed}" marked ${l.status}`);
+            renderCurrentRole();
+            showToast(`${l.breed} status updated to "${l.status}"`);
+          });
+        });
+
+        const addDogForm = document.getElementById("ownerAddDogForm");
+        if (addDogForm) {
+          addDogForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("newDogName").value.trim();
+            const breed = document.getElementById("newDogBreed").value.trim();
+            const parentName = document.getElementById("newDogParent").value;
+            const trainerName = document.getElementById("newDogTrainer").value;
+            if (!name || !breed) return;
+            state.dogs.unshift({
+              id: "dog_" + Date.now(),
+              name,
+              emoji: "🐾",
+              breed,
+              age: "6 months",
+              program: "Obedience & Socialization (4 Wk)",
+              parentName,
+              parentPhone: "+91 98450 00000",
+              trainerName,
+              progress: 15,
+              skills: ["Sit"],
+              nextVaccine: "Health Check Scheduled",
+              vaccineStatus: "ok",
+              dietNote: "Standard kennel feeding plan"
+            });
+            state.auditTrail.unshift(`Just now · Owner enrolled ${name} (Parent: ${parentName}, Trainer: ${trainerName})`);
+            renderCurrentRole();
+            showToast(`${name} enrolled! Visible in ${trainerName}'s Trainer tab & ${parentName}'s Parent tab.`);
+          });
+        }
+
+        document.querySelectorAll("[data-pick-trainer]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedTrainerFilter = btn.getAttribute("data-pick-trainer");
+            renderCurrentRole();
+          });
+        });
+
+        document.querySelectorAll("[data-pick-parent]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedParentFilter = btn.getAttribute("data-pick-parent");
+            renderCurrentRole();
+          });
+        });
+
+        const trainerForm = document.getElementById("trainerLogForm");
+        if (trainerForm) {
+          trainerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const dogId = document.getElementById("logDogId").value;
+            const dog = state.dogs.find(d => d.id === dogId);
+            if (!dog) return;
+            const mood = document.getElementById("logMood").value;
+            const note = document.getElementById("logNote").value.trim();
+            const videoRef = document.getElementById("logVideoRef").value.trim();
+            const boost = Number(document.getElementById("logBoost").value) || 0;
+            const commands = Array.from(trainerForm.querySelectorAll('input[name="logCmd"]:checked')).map(c => c.value);
+
+            dog.progress = Math.min(100, dog.progress + boost);
+            commands.forEach(c => {
+              if (!dog.skills.includes(c)) dog.skills.push(c);
+            });
+
+            state.logs.unshift({
+              id: "log_" + Date.now(),
+              dogId: dog.id,
+              dogName: dog.name,
+              trainerName: state.selectedTrainerFilter,
+              date: "Just now",
+              mood,
+              commands,
+              note,
+              videoRef
+            });
+            state.auditTrail.unshift(`Just now · Trainer ${state.selectedTrainerFilter} logged session for ${dog.name}`);
+            renderCurrentRole();
+            showToast(`Update posted for ${dog.name}! Switch to Dog Parent tab (${dog.parentName}) to see it live.`);
+          });
+        }
+
+        const parentForm = document.getElementById("parentReqForm");
+        if (parentForm) {
+          parentForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const dogName = document.getElementById("reqDogName").value;
+            const type = document.getElementById("reqType").value;
+            const date = document.getElementById("reqDate").value.trim();
+            state.requests.unshift({
+              id: "req_" + Date.now(),
+              parentName: state.selectedParentFilter,
+              dogName,
+              type,
+              date,
+              status: "Pending Owner"
+            });
+            state.auditTrail.unshift(`Just now · Parent ${state.selectedParentFilter} requested ${type} for ${dogName}`);
+            renderCurrentRole();
+            showToast("Request sent! Switch to the Owner tab to see it in Visit Requests.");
+          });
+        }
+      }
+
+      document.querySelectorAll(".role-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeRole = btn.getAttribute("data-role");
+          renderCurrentRole();
+        });
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        const keepRole = state.activeRole;
+        state = makeInitialState();
+        state.activeRole = keepRole;
+        renderCurrentRole();
+        showToast("Demo data reset to defaults.");
+      });
+
+      renderCurrentRole();
+    })();
+  </script>
+</body>
+
+</html>

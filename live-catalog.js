@@ -7,6 +7,31 @@
 (function () {
   const TENANT_ID = "tenant_bro";
   const CACHE_KEY = "bro-live-catalog-cache";
+  const HIDDEN_CATEGORY_IDS = new Set(["cat_counter-menu", "cat_millet-breakfast"]);
+
+  function isHiddenCategory(cat) {
+    if (!cat) return false;
+    const id = String(cat.category_id || "").toLowerCase();
+    const parentId = String(cat.parent_category_id || "").toLowerCase();
+    const slug = String(cat.slug || "").toLowerCase();
+    const name = String(cat.category_name || "").toLowerCase();
+    return (
+      HIDDEN_CATEGORY_IDS.has(id) ||
+      HIDDEN_CATEGORY_IDS.has(parentId) ||
+      slug.includes("counter-menu") ||
+      slug.includes("millet-breakfast") ||
+      name.includes("counter menu") ||
+      name.includes("millet")
+    );
+  }
+
+  function filterVisibleCatalog(categories, products) {
+    const visibleCategories = (categories || []).filter(c => !isHiddenCategory(c));
+    const hiddenCatIds = new Set((categories || []).filter(isHiddenCategory).map(c => c.category_id));
+    HIDDEN_CATEGORY_IDS.forEach(id => hiddenCatIds.add(id));
+    const visibleProducts = (products || []).filter(p => !hiddenCatIds.has(p.category_id));
+    return { categories: visibleCategories, products: visibleProducts };
+  }
 
   function getCachedCatalog() {
     try {
@@ -346,13 +371,14 @@
     // 1. Optimistic Render from cache if available (< 1ms)
     const cached = getCachedCatalog();
     if (cached && cached.categories && cached.products) {
+      const visibleCached = filterVisibleCatalog(cached.categories, cached.products);
       if (loading) loading.style.display = "none";
       if (isCatalogPage) {
-        renderCategoryPills(cached.categories);
-        renderCatalogHtml(cached.categories, cached.products);
+        renderCategoryPills(visibleCached.categories);
+        renderCatalogHtml(visibleCached.categories, visibleCached.products);
       }
       if (isHomePage) {
-        renderHomeCounterMenu(cached.products);
+        renderHomeCounterMenu(visibleCached.products);
       }
     }
 
@@ -360,13 +386,14 @@
     try {
       const liveData = await fetchCatalog();
       setCachedCatalog(liveData);
+      const visibleLive = filterVisibleCatalog(liveData.categories, liveData.products);
       if (loading) loading.style.display = "none";
       if (isCatalogPage) {
-        renderCategoryPills(liveData.categories);
-        renderCatalogHtml(liveData.categories, liveData.products);
+        renderCategoryPills(visibleLive.categories);
+        renderCatalogHtml(visibleLive.categories, visibleLive.products);
       }
       if (isHomePage) {
-        renderHomeCounterMenu(liveData.products);
+        renderHomeCounterMenu(visibleLive.products);
       }
     } catch (err) {
       console.warn("Live catalog fetch notice:", err.message);
