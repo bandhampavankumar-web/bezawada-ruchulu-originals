@@ -7,29 +7,27 @@
 (function () {
   const TENANT_ID = "tenant_bro";
   const CACHE_KEY = "bro-live-catalog-cache";
-  const HIDDEN_CATEGORY_IDS = new Set(["cat_counter-menu", "cat_millet-breakfast"]);
-
-  function isHiddenCategory(cat) {
-    if (!cat) return false;
-    const id = String(cat.category_id || "").toLowerCase();
-    const parentId = String(cat.parent_category_id || "").toLowerCase();
-    const slug = String(cat.slug || "").toLowerCase();
-    const name = String(cat.category_name || "").toLowerCase();
-    return (
-      HIDDEN_CATEGORY_IDS.has(id) ||
-      HIDDEN_CATEGORY_IDS.has(parentId) ||
-      slug.includes("counter-menu") ||
-      slug.includes("millet-breakfast") ||
-      name.includes("counter menu") ||
-      name.includes("millet")
-    );
-  }
 
   function filterVisibleCatalog(categories, products) {
-    const visibleCategories = (categories || []).filter(c => !isHiddenCategory(c));
-    const hiddenCatIds = new Set((categories || []).filter(isHiddenCategory).map(c => c.category_id));
-    HIDDEN_CATEGORY_IDS.forEach(id => hiddenCatIds.add(id));
-    const visibleProducts = (products || []).filter(p => !hiddenCatIds.has(p.category_id));
+    const activeCatList = categories || [];
+    const activeCatIds = new Set(activeCatList.map(c => c.category_id));
+    // Exclude child subcategories whose parent category was deactivated in Catalog Studio
+    const reachableCats = activeCatList.filter(
+      c => !c.parent_category_id || activeCatIds.has(c.parent_category_id)
+    );
+    const reachableCatIds = new Set(reachableCats.map(c => c.category_id));
+    const visibleProducts = (products || []).filter(p => reachableCatIds.has(p.category_id));
+    const catIdsWithProducts = new Set(visibleProducts.map(p => p.category_id));
+    // Hide empty category pills when all products in a category (and its children) are inactive
+    const childHasProds = new Set();
+    reachableCats.forEach(c => {
+      if (c.parent_category_id && catIdsWithProducts.has(c.category_id)) {
+        childHasProds.add(c.parent_category_id);
+      }
+    });
+    const visibleCategories = reachableCats.filter(
+      c => catIdsWithProducts.has(c.category_id) || childHasProds.has(c.category_id)
+    );
     return { categories: visibleCategories, products: visibleProducts };
   }
 
